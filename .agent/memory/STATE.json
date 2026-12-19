@@ -1,0 +1,51 @@
+{
+  "project": "EchoSEO",
+  "github_owner": "jayesh5103",
+  "repo_name": "echo-seo",
+  "updated_at": "2026-12-19T23:14:00+05:30",
+  "current_phase": "Phase 2 - 4-Pillar Audit Engines & Pipeline",
+  "phase_status": "ready_to_start",
+  "active_module": null,
+  "next_action": "Start Phase 2 Module 2.1: Implement seo_engine.py & schema_engine.py (Technical 9 categories, On-Page, Images, Hreflang, JSON-LD validator/generator + 2026 deprecations) with full pytest unit tests",
+  "completed_phases": [
+    "Phase 0 - Planning, Scope, PRD, SRS, Architecture, ER Diagram, DB Dictionary, User Flows, Design System, Testing Plan, Memory Layer",
+    "Phase 1 - Project Scaffolding, Security, DB/Alembic, Auth/Properties, SSRF Guard, Transport, Robots, Sitemaps, BFS Crawler, Playwright Renderer"
+  ],
+  "modules": {
+    "phase_1_foundation": [
+      {"id": "1.1", "name": "Repo, Python/Next.js scaffolding & CI", "status": "done"},
+      {"id": "1.2", "name": "Core config, DB (SQLAlchemy + Alembic) & Crypto Vault", "status": "done"},
+      {"id": "1.3", "name": "Local Auth & Property CRUD APIs", "status": "done"},
+      {"id": "1.4", "name": "SSRF Guard (url_safety) & Transport/Robots/Sitemap", "status": "done"},
+      {"id": "1.5", "name": "Bounded BFS Crawler & Playwright Renderer (js_gap + screenshots)", "status": "done"}
+    ],
+    "phase_2_audit_engines": [
+      {"id": "2.1", "name": "SEO Engine (Technical, On-Page, Images, Hreflang, Schema)", "status": "pending"},
+      {"id": "2.2", "name": "AEO Engine (Direct Answers, PAA, SXO Page-Type, Entities)", "status": "pending"},
+      {"id": "2.3", "name": "GEO & Agentic Engine (17 AI Bots, Citability, llms.txt, WebMCP)", "status": "pending"},
+      {"id": "2.4", "name": "WCAG 2.2 POUR Engine (Contrast, Alt, Headings, Focus, Touch Targets, Forms)", "status": "pending"},
+      {"id": "2.5", "name": "Weighted Scorer, Validator, Fix Kit Generator & Audit Worker/SSE", "status": "pending"}
+    ],
+    "phase_3_google_and_drift": [
+      {"id": "3.1", "name": "Google OAuth2 PKCE + Service Account Vault", "status": "pending"},
+      {"id": "3.2", "name": "GSC Client (Search Analytics, Quick Wins, URL Inspection, Sitemaps)", "status": "pending"},
+      {"id": "3.3", "name": "GA4 Client (Organic, AI Assistants Channel, Landing Pages)", "status": "pending"},
+      {"id": "3.4", "name": "PSI v5 + CrUX 25-Week History Client", "status": "pending"},
+      {"id": "3.5", "name": "Drift Baseline & 17-Rule Diff Engine", "status": "pending"}
+    ],
+    "phase_4_blog_exports_ui": [
+      {"id": "4.1", "name": "Blog Studio (Keyword Clusterer, Brief Gen, E-E-A-T, Humanizer)", "status": "pending"},
+      {"id": "4.2", "name": "Multi-Format Exporters (HTML Workbench, MD, A4 PDF, XLSX, ZIP)", "status": "pending"},
+      {"id": "4.3", "name": "Frontend Poe/Echo Design Tokens & UI Primitives + axe-core tests", "status": "pending"},
+      {"id": "4.4", "name": "Frontend Pages (Hero, Workspace, Audit Explorer, Telemetry, Blog, Drift)", "status": "pending"},
+      {"id": "4.5", "name": "Full 15-Dimension Design Audit + Playwright E2E + GitHub Push", "status": "pending"}
+    ]
+  },
+  "test_metrics": {
+    "backend_tests_passed": 35,
+    "backend_coverage_pct": 90,
+    "frontend_tests_passed": 2,
+    "e2e_tests_passed": 0
+  },
+  "blockers": []
+}

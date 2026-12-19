@@ -1,0 +1,36 @@
+# EchoSEO — Living Build Progress (`PROGRESS.md`)
+
+> Always keep this file in sync with `progress.txt` and `.agent/memory/STATE.json`.
+> Mark `[x]` ONLY after unit tests, integration tests, lint, and type checks pass for that module.
+
+## Phase 0 — Planning, Architecture & Memory Foundation [COMPLETE]
+- [x] Analyze `AgriciDaniel/claude-seo` & `devanshuDesai/agent-skills` & Dribbble *Poe. – Hero header for Echo*
+- [x] Write Project Scope, PRD, SRS, Architecture, Tech Stack, ER Diagram (Chen + Crow's Foot), DB Dictionary, User Flows, Design System, Testing Plan, and Memory Layer
+
+## Phase 1 — Project Scaffolding, Security & Crawler Foundation [COMPLETE — 35 backend tests @ 90% cov, 2 frontend tests + axe-core]
+- [x] **1.1** Initialize Git repo, `backend/` (FastAPI + Python 3.12 venv + pytest + ruff + mypy), `frontend/` (Next.js 15 + Tailwind v4 + Vitest + axe-core), and `.github/workflows/ci.yml`
+- [x] **1.2** Core config, SQLAlchemy 2.0 models (all 13 tables), Alembic initial migration (`7b56c3d58cb2`), AES-256-GCM crypto vault, secret redaction + unit tests
+- [x] **1.3** Local auth (Argon2id + JWT HTTP-only cookies & Bearer) & Property CRUD endpoints with cross-tenant isolation + integration tests
+- [x] **1.4** SSRF guard (`url_safety.py`), `safe_fetch`, TLS/header inspector (`transport_engine.py`), RFC 9309 `robots.txt` & XML/Gzip/Atom `sitemap.py` + unit tests
+- [x] **1.5** Bounded BFS crawler (`bfs_crawler.py`) & Playwright renderer (`renderer.py`: SPA detector, `js_gap`, accessibility tree, WCAG DOM telemetry, screenshots) + unit tests
+
+## Phase 2 — 4-Pillar Audit Engines & Pipeline [NEXT]
+- [ ] **2.1** `seo_engine.py` & `schema_engine.py` (Technical, On-Page, Images, Hreflang, JSON-LD validator/generator + 2026 deprecations) + tests
+- [ ] **2.2** `aeo_engine.py` (40–60w answer blocks, PAA/question headings, SXO page-type matcher, entity graph) + tests
+- [ ] **2.3** `geo_engine.py` & `agentic_engine.py` (17 AI bot policy matrix, Citability score, `llms.txt`, `Content-Signal`, Markdown, WebMCP) + tests
+- [ ] **2.4** `wcag_engine.py` (POUR: alpha-blended contrast AA/AAA, alt taxonomy, headings/landmarks, keyboard/focus, 24x24px touch targets, forms) + tests
+- [ ] **2.5** `scorer.py`, `json_validator.py`, `fix_kit_generator.py`, async job worker & SSE progress endpoint + tests
+
+## Phase 3 — Google GSC, GA4, PSI/CrUX & Drift Monitoring
+- [ ] **3.1** Google OAuth2 PKCE + Service Account auth service & credential tier detector + tests
+- [ ] **3.2** GSC client (Search Analytics, Quick Wins pos 4–10, URL Inspection, Sitemaps, 2025–2026 caveat flag) + tests
+- [ ] **3.3** GA4 client (Organic Search + AI Assistants channel, landing page correlation) + tests
+- [ ] **3.4** PSI v5 (`AGENTIC_BROWSING` X/N + CWV) & CrUX 25-week history client + tests
+- [ ] **3.5** Drift Baseline & 17-Rule Diff Engine + tests
+
+## Phase 4 — Blog Studio, Exports & Poe/Echo UI
+- [ ] **4.1** Blog Studio backend (`clusterer`, `brief_gen`, `eeat_scorer`, deterministic `humanizer`, pre-publish gate) + tests
+- [ ] **4.2** Exporters (Interactive HTML Workbench, Markdown, A4 PDF, XLSX, Fix Kit ZIP) + tests
+- [ ] **4.3** Frontend design tokens (`tokens.css`) & Poe/Echo UI primitives (`GlassCard`, `PillButton`, `StatusBadge`, `ScoreRing`, `SkeletonBlock`) + Vitest + `axe-core` tests
+- [ ] **4.4** Frontend routes (`/`, `/auth/login`, `/workspace`, `/properties/new`, `/audits/[id]`, `/telemetry`, `/blog`, `/drift`, `/settings/integrations`) + tests
+- [ ] **4.5** Full 15-dimension `design-audit` sweep, Playwright E2E suite, and GitHub push to `jayesh5103/echo-seo`
