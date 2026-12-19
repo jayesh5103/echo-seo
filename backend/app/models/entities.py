@@ -1,0 +1,449 @@
+"""SQLAlchemy ORM models for all 13 EchoSEO entities."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, date, datetime
+from typing import Any
+
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+
+
+def _utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+def _new_uuid() -> uuid.UUID:
+    return uuid.uuid4()
+
+
+class User(Base):
+    """Platform user account."""
+
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    full_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(20), nullable=False, default="owner")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    google_connections: Mapped[list[GoogleConnection]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    properties: Mapped[list[Property]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+
+
+class GoogleConnection(Base):
+    """Encrypted credential vault for Google OAuth2, Service Accounts, and API keys."""
+
+    __tablename__ = "google_connections"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    google_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    auth_mode: Mapped[str] = mapped_column(String(30), nullable=False)
+    encrypted_credentials: Mapped[str] = mapped_column(Text, nullable=False)
+    scopes_granted: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    credential_tier: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    user: Mapped[User] = relationship(back_populates="google_connections")
+    properties: Mapped[list[Property]] = relationship(back_populates="google_connection")
+
+
+class Property(Base):
+    """Tracked website, blog, e-commerce store, or local business property."""
+
+    __tablename__ = "properties"
+    __table_args__ = (UniqueConstraint("user_id", "root_url", name="uq_properties_user_root_url"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    google_connection_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("google_connections.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    root_url: Mapped[str] = mapped_column(String(512), nullable=False)
+    normalized_domain: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    asset_type: Mapped[str] = mapped_column(String(30), nullable=False, default="website")
+    detected_industry: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    gsc_property_uri: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    ga4_property_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_audited_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    user: Mapped[User] = relationship(back_populates="properties")
+    google_connection: Mapped[GoogleConnection | None] = relationship(
+        back_populates="properties"
+    )
+    audit_runs: Mapped[list[AuditRun]] = relationship(
+        back_populates="property", cascade="all, delete-orphan"
+    )
+    drift_baselines: Mapped[list[DriftBaseline]] = relationship(
+        back_populates="property", cascade="all, delete-orphan"
+    )
+
+
+class AuditRun(Base):
+    """Execution record for a 4-pillar SEO/AEO/GEO/WCAG audit."""
+
+    __tablename__ = "audit_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    target_url: Mapped[str] = mapped_column(String(512), nullable=False)
+    audit_scope: Mapped[str] = mapped_column(String(30), nullable=False, default="full")
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="queued", index=True)
+    progress_pct: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    current_stage: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    health_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    seo_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    aeo_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    geo_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    wcag_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    pages_crawled: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    category_scores_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    audit_envelope_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    property: Mapped[Property] = relationship(back_populates="audit_runs")
+    crawled_pages: Mapped[list[CrawledPage]] = relationship(
+        back_populates="audit_run", cascade="all, delete-orphan"
+    )
+    findings: Mapped[list[AuditFinding]] = relationship(
+        back_populates="audit_run", cascade="all, delete-orphan"
+    )
+    fix_kit_items: Mapped[list[FixKitItem]] = relationship(
+        back_populates="audit_run", cascade="all, delete-orphan"
+    )
+
+
+class CrawledPage(Base):
+    """Per-URL parsed metadata and 4-pillar signals captured during an AuditRun."""
+
+    __tablename__ = "crawled_pages"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    audit_run_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("audit_runs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    url: Mapped[str] = mapped_column(String(1024), nullable=False)
+    url_hash: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    status_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    depth: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    title: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    meta_description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    canonical_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    h1_text: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    word_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    has_js_gap: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    seo_metrics_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    aeo_metrics_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    geo_metrics_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    wcag_metrics_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    desktop_screenshot_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    mobile_screenshot_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
+
+    audit_run: Mapped[AuditRun] = relationship(back_populates="crawled_pages")
+    findings: Mapped[list[AuditFinding]] = relationship(back_populates="crawled_page")
+
+
+class AuditFinding(Base):
+    """Evidence-backed issue or info observation across SEO, AEO, GEO, or WCAG."""
+
+    __tablename__ = "audit_findings"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    audit_run_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("audit_runs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    crawled_page_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("crawled_pages.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    pillar: Mapped[str] = mapped_column(String(10), nullable=False, index=True)
+    category: Mapped[str] = mapped_column(String(64), nullable=False)
+    rule_id: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    severity: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    wcag_level: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    evidence: Mapped[str] = mapped_column(Text, nullable=False)
+    recommendation: Mapped[str] = mapped_column(Text, nullable=False)
+    effort: Mapped[str] = mapped_column(String(16), nullable=False)
+    surface: Mapped[str] = mapped_column(String(32), nullable=False)
+    verify_check: Mapped[str] = mapped_column(Text, nullable=False)
+    is_resolved: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    audit_run: Mapped[AuditRun] = relationship(back_populates="findings")
+    crawled_page: Mapped[CrawledPage | None] = relationship(back_populates="findings")
+
+
+class FixKitItem(Base):
+    """Ready-to-paste code or config fix artifact generated from verified audit data."""
+
+    __tablename__ = "fix_kit_items"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    audit_run_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("audit_runs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    filename: Mapped[str] = mapped_column(String(120), nullable=False)
+    file_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    target_location: Mapped[str] = mapped_column(String(120), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    ready_to_paste: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    unconfirmed_facts_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+
+    audit_run: Mapped[AuditRun] = relationship(back_populates="fix_kit_items")
+
+
+class DriftBaseline(Base):
+    """Known-good snapshot of SEO, CWV, and WCAG attributes for drift monitoring."""
+
+    __tablename__ = "drift_baselines"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    url: Mapped[str] = mapped_column(String(1024), nullable=False)
+    url_hash: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    label: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    status_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    title: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    meta_description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    canonical_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    robots_directive: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    headings_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    schema_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    cwv_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    wcag_summary_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    html_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    schema_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    captured_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    property: Mapped[Property] = relationship(back_populates="drift_baselines")
+    comparisons: Mapped[list[DriftComparison]] = relationship(
+        back_populates="baseline", cascade="all, delete-orphan"
+    )
+
+
+class DriftComparison(Base):
+    """Diff result comparing current live state against a DriftBaseline."""
+
+    __tablename__ = "drift_comparisons"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    baseline_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("drift_baselines.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    url_hash: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    critical_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    warning_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    info_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    diff_results_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON, nullable=False, default=list
+    )
+    compared_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    baseline: Mapped[DriftBaseline] = relationship(back_populates="comparisons")
+
+
+class GscMetricDaily(Base):
+    """Cached Google Search Console daily performance telemetry."""
+
+    __tablename__ = "gsc_metrics_daily"
+    __table_args__ = (
+        UniqueConstraint(
+            "property_id",
+            "metric_date",
+            "page_url",
+            "query_text",
+            "device",
+            "country",
+            name="uq_gsc_metric_key",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    metric_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    page_url: Mapped[str] = mapped_column(String(1024), nullable=False, default="")
+    query_text: Mapped[str] = mapped_column(String(512), nullable=False, default="")
+    device: Mapped[str] = mapped_column(String(16), nullable=False, default="ALL")
+    country: Mapped[str] = mapped_column(String(8), nullable=False, default="ALL")
+    clicks: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    impressions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    ctr: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    position: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    synced_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+
+class Ga4MetricDaily(Base):
+    """Cached Google Analytics 4 daily organic & AI-assistant channel telemetry."""
+
+    __tablename__ = "ga4_metrics_daily"
+    __table_args__ = (
+        UniqueConstraint(
+            "property_id",
+            "metric_date",
+            "landing_page",
+            "channel_group",
+            "source_medium",
+            name="uq_ga4_metric_key",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    metric_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    landing_page: Mapped[str] = mapped_column(String(1024), nullable=False, default="")
+    channel_group: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_medium: Mapped[str] = mapped_column(String(128), nullable=False, default="")
+    sessions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    users: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    engagement_rate: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    bounce_rate: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    conversions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    synced_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+
+class ContentCluster(Base):
+    """Semantic topic cluster and hub-and-spoke plan."""
+
+    __tablename__ = "content_clusters"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    seed_keyword: Mapped[str] = mapped_column(String(255), nullable=False)
+    pillar_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    cluster_map_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    drafts: Mapped[list[ContentDraft]] = relationship(back_populates="cluster")
+
+
+class ContentDraft(Base):
+    """Blog article or landing page draft managed in the Content Studio."""
+
+    __tablename__ = "content_drafts"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    cluster_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("content_clusters.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    target_keyword: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    target_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    markdown_body: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    eeat_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    aeo_readiness_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    pre_publish_checks_json: Mapped[dict[str, Any]] = mapped_column(
+        JSON, nullable=False, default=dict
+    )
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="draft")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    cluster: Mapped[ContentCluster | None] = relationship(back_populates="drafts")

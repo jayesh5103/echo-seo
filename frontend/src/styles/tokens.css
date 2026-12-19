@@ -1,0 +1,50 @@
+:root {
+  /* Ambient Backdrop (Hero Frame) */
+  --bg-ambient-blue: #2b6cb0;
+  --bg-ambient-amber: #f59e0b;
+  --bg-ambient-coral: #ea580c;
+
+  /* Dark Glass Surfaces */
+  --surface-canvas: #121016;
+  --surface-glass-1: #17131d;
+  --surface-glass-2: rgba(29, 24, 39, 0.78);
+  --surface-glass-3: rgba(41, 34, 56, 0.85);
+  --surface-glass-warm: rgba(217, 155, 118, 0.16);
+
+  /* Hairline Borders */
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-default: rgba(255, 255, 255, 0.14);
+  --border-focus: #c88bff;
+
+  /* Brand & Pop Accents */
+  --accent-lavender: #c88bff;
+  --accent-lavender-hover: #d6a6ff;
+  --accent-lavender-text: #121016;
+  --accent-mint: #c6f3b7;
+  --accent-mint-text: #0e2312;
+  --accent-gold: #ffd269;
+  --accent-gold-text: #261b04;
+  --accent-coral: #ff7e79;
+
+  /* Neutrals */
+  --text-primary: #ffffff;
+  --text-secondary: #b0abb8;
+  --text-muted: #9891a5;
+
+  /* Radii & Motion */
+  --radius-shell: 20px;
+  --radius-card: 18px;
+  --radius-inner: 12px;
+  --radius-pill: 9999px;
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

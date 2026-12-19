@@ -1,0 +1,37 @@
+"""FastAPI application entrypoint for EchoSEO."""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.v1.auth import router as auth_router
+from app.api.v1.properties import router as properties_router
+from app.core.config import get_settings
+
+
+def create_app() -> FastAPI:
+    """Construct and configure the FastAPI application."""
+    settings = get_settings()
+    application = FastAPI(
+        title="EchoSEO API",
+        version="0.1.0",
+        description="Unified SEO, AEO, GEO & WCAG 2.2 Intelligence Platform API",
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @application.get("/api/v1/health", tags=["system"])
+    def health_check() -> dict[str, str]:
+        """Return service liveness status."""
+        return {"status": "ok", "service": "echo-seo-api", "version": "0.1.0"}
+
+    application.include_router(auth_router)
+    application.include_router(properties_router)
+    return application
+
+
+app = create_app()
