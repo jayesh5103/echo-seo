@@ -1,6 +1,6 @@
 # Long-Term Architectural & Domain Context (`CONTEXT.md`)
 
-> Last Updated: 2026-12-19 | Phase: 0 (Planning Complete)
+> Last Updated: 2026-12-20 | Phase: 1 Complete | Root: `/Users/mac/Jayesh/echo-seo`
 
 ## 1. Source Inspirations & How They Map to EchoSEO
 
@@ -29,9 +29,10 @@
 - Inspected directly via screenshot.
 - Core tokens: `#121016` / `#17131D` smoky dark glass, `1px rgba(255,255,255,0.12)` borders, `#C88BFF` lavender primary pill CTA, `#C6F3B7` mint highlight card & `PRO`/`PASS` badge, `#FFD269` gold badge, `#FFFFFF` + `#B0ABB8` text, SF Pro/Inter, angled hero card deck showcasing live scores & telemetry.
 
-## 2. Local Environment Baseline (Observed 2026-12-19)
+## 2. Local Environment Baseline (Observed 2026-12-19 / Updated 2026-12-20)
+- Workspace Path: `/Users/mac/Jayesh/echo-seo`
 - OS: macOS (`zsh`)
-- Python: `3.15.2` (design backend cleanly for Python `>=3.12`, avoiding strict `<3.15` upper-bound pins that broke `claude-seo` on 3.15).
+- Python: `/usr/local/bin/python3.12` (used for `backend/.venv` so `cryptography<49.0.0` installs via prebuilt universal2 wheels; system also has `3.15.2`)
 - Node / npm: `v26.13.1` / `11.20.0`
 - Database: `sqlite3 3.51.0` available locally (`psql` not installed locally -> SQLite WAL default with SQLAlchemy 2.0 PostgreSQL portability).
 - GitHub CLI: `/Users/mac/Downloads/gh_2.108.0_macOS_amd64/bin/gh` configured as git credential helper; git user `ZuiGO <jayesh@zuigo.ai>`, target GitHub account `jayesh5103`.

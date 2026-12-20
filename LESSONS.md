@@ -2,7 +2,7 @@
 
 See [.agent/memory/LESSONS.md](./.agent/memory/LESSONS.md) for the canonical log.
 
-- 2026-12-19: Python 3.12 (`/usr/local/bin/python3.12`) + `cryptography>=44.0.0,<50.0.0` provides prebuilt macOS universal2 wheels without Rust/OpenSSL build tooling; Python 3.15 lacked prebuilt `cryptography` wheels.
+- 2026-12-19: Python 3.12 (`/usr/local/bin/python3.12`) + `cryptography>=44.0.0,<49.0.0` provides prebuilt `48.0.1` macOS universal2 wheels without Rust/OpenSSL build tooling; `cryptography>=49` and Python 3.15 lacked prebuilt macOS x86_64/universal2 wheels.
 - 2026-12-19: Add `afterEach(() => cleanup())` in `frontend/vitest.setup.ts` so `axe-core` tests never encounter stale `<main>` landmarks across renders.
 - 2026-12-19: SQLite 3.51.0 is available locally (`psql` is not) -> SQLAlchemy 2.0 with SQLite WAL default + PostgreSQL `DATABASE_URL` portability.
 - 2026-12-19: Maintain strict separation of AI search bots (`OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`, `Googlebot`) vs training bots (`GPTBot`, `ClaudeBot`, `Google-Extended`).
