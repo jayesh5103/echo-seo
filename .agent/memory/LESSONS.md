@@ -20,3 +20,8 @@
 ## 2026-12-20 — Phase 3 (Google Integrations & Drift Monitoring)
 - **Pydantic v2 `BaseModel.schema_json` Shadowing**: Naming a Pydantic v2 response field `schema_json` clashes with the deprecated `BaseModel.schema_json()` classmethod under strict `mypy`. Use `structured_data_json: ... = Field(validation_alias="schema_json", serialization_alias="schema_json")` with `populate_by_name=True` to keep clean SQLAlchemy ORM attribute reads and identical JSON wire keys with zero warnings or mypy errors.
 - **`httpx.AsyncClient(params=...)` List Typing**: `mypy --strict` treats `list` as invariant, so annotate query parameter lists passed to `httpx.AsyncClient.get` as `list[tuple[str, str | int | float | bool | None]]`.
+
+## 2026-12-20 — Phase 4 (Blog Studio, Exporters & Poe/Echo UI)
+- **Next.js 15 Client Component Params in Vitest**: Using `useParams<{ id: string }>()` instead of `use(params)` avoids React Suspense hanging on inline promises during `vitest` jsdom renders.
+- **Heading Order Self-Dogfooding (`axe-core`)**: Running `axe-core` across every App Router page caught a skipped heading level (`h1` -> `h3`) on `AuditExplorerPage`; switching finding card headings to `<h2>` restored strict sequential outline compliance.
+- **Safe `localStorage` Access**: Guard `window.localStorage?.getItem` as a function check so Node/jsdom test environments without storage origins never throw `Cannot read properties of undefined`.

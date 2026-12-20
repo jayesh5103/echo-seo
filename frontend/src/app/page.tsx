@@ -23,7 +23,7 @@ export default function HomePage() {
             <a href="#wcag" className="hover:text-white transition-colors">WCAG 2.2</a>
           </nav>
           <a
-            href="#launch"
+            href="/workspace"
             className="inline-flex min-h-[44px] items-center rounded-full border border-white/15 bg-white/5 px-5 text-sm font-medium text-white hover:bg-white/10 transition-colors"
           >
             Open Workspace

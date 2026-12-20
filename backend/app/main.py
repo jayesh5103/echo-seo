@@ -5,7 +5,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.audits import router as audits_router
 from app.api.v1.auth import router as auth_router
+from app.api.v1.blog import router as blog_router
 from app.api.v1.drift import router as drift_router
+from app.api.v1.exports import router as exports_router
 from app.api.v1.google import router as google_router
 from app.api.v1.properties import router as properties_router
 from app.core.config import get_settings
@@ -37,6 +39,8 @@ def create_app() -> FastAPI:
     application.include_router(audits_router)
     application.include_router(google_router)
     application.include_router(drift_router)
+    application.include_router(blog_router)
+    application.include_router(exports_router)
     return application
 
 

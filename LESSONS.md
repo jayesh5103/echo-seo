@@ -11,3 +11,5 @@ See [.agent/memory/LESSONS.md](./.agent/memory/LESSONS.md) for the canonical log
 - 2026-12-20: Exclude `x-default` when checking bidirectional hreflang return tags so fallback links do not mask missing language return links.
 - 2026-12-20: `Settings` exposes `settings.artifacts_path` (not `artifacts_dir`), and `safe_fetch` accepts custom request headers via `extra_headers=`.
 - 2026-12-20: Avoid naming Pydantic v2 response fields `schema_json` directly (shadows `BaseModel.schema_json`); use `validation_alias="schema_json"` + `serialization_alias="schema_json"` with `populate_by_name=True`.
+- 2026-12-20: Use `useParams()` in Next.js 15 client routes (instead of `use(params)`) for clean Vitest rendering, and guard `window.localStorage?.getItem` as a function check in jsdom tests.
+- 2026-12-20: `axe-core` page sweeps verified `h1` -> `h2` sequential headings across all App Router pages (`0` violations).

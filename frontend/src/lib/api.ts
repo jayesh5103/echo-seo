@@ -1,0 +1,193 @@
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+
+export function formatScore(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return "—";
+  }
+  return Math.round(value).toString();
+}
+
+export function formatMetric(
+  value: number | null | undefined,
+  suffix = ""
+): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return "—";
+  }
+  return `${value.toLocaleString()}${suffix}`;
+}
+
+export function getStoredToken(): string | null {
+  if (
+    typeof window === "undefined" ||
+    typeof window.localStorage?.getItem !== "function"
+  ) {
+    return null;
+  }
+  return window.localStorage.getItem("echo_access_token");
+}
+
+export function setStoredToken(token: string | null): void {
+  if (
+    typeof window === "undefined" ||
+    typeof window.localStorage?.setItem !== "function"
+  ) {
+    return;
+  }
+  if (token) {
+    window.localStorage.setItem("echo_access_token", token);
+  } else {
+    window.localStorage.removeItem("echo_access_token");
+  }
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function apiRequest<T>(
+  path: string,
+  init: RequestInit = {}
+): Promise<T> {
+  const token = getStoredToken();
+  const headers = new Headers(init.headers);
+  if (!headers.has("Content-Type") && init.body) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers,
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const errBody = (await res.json()) as { detail?: string };
+      if (errBody.detail) detail = errBody.detail;
+    } catch {
+      // keep status message
+    }
+    throw new ApiError(res.status, detail);
+  }
+
+  if (res.status === 204) {
+    return undefined as T;
+  }
+  return (await res.json()) as T;
+}
+
+export interface UserDto {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+}
+
+export interface PropertyDto {
+  id: string;
+  name: string;
+  root_url: string;
+  normalized_domain: string;
+  asset_type: string;
+  gsc_property_uri: string | null;
+  ga4_property_id: string | null;
+  last_audited_at: string | null;
+  created_at: string;
+}
+
+export interface AuditRunDto {
+  id: string;
+  property_id: string;
+  target_url: string;
+  audit_scope: string;
+  status: string;
+  progress_pct: number;
+  current_stage: string | null;
+  health_score: number | null;
+  seo_score: number | null;
+  aeo_score: number | null;
+  geo_score: number | null;
+  wcag_score: number | null;
+  pages_crawled: number;
+  error_message: string | null;
+  created_at: string;
+  completed_at: string | null;
+  category_scores_json?: Record<string, unknown>;
+  audit_envelope_json?: Record<string, unknown>;
+}
+
+export interface AuditFindingDto {
+  id: string;
+  audit_run_id: string;
+  crawled_page_id: string | null;
+  pillar: "SEO" | "AEO" | "GEO" | "WCAG";
+  category: string;
+  rule_id: string;
+  severity: "Critical" | "High" | "Medium" | "Low" | "Info";
+  wcag_level: "A" | "AA" | "AAA" | null;
+  title: string;
+  evidence: string;
+  recommendation: string;
+  effort: string;
+  surface: string;
+  verify_check: string;
+  is_resolved: boolean;
+}
+
+export interface FixKitItemDto {
+  id: string;
+  filename: string;
+  file_type: string;
+  target_location: string;
+  content: string;
+  ready_to_paste: boolean;
+  unconfirmed_facts_json: string[];
+}
+
+export interface GoogleConnectionDto {
+  id: string;
+  google_email: string | null;
+  auth_mode: string;
+  scopes_granted: string[];
+  credential_tier: number;
+  status: string;
+}
+
+export interface DriftBaselineDto {
+  id: string;
+  property_id: string;
+  url: string;
+  label: string | null;
+  status_code: number | null;
+  title: string | null;
+  canonical_url: string | null;
+  captured_at: string;
+}
+
+export interface DriftComparisonDto {
+  id: string;
+  baseline_id: string;
+  critical_count: number;
+  warning_count: number;
+  info_count: number;
+  diff_results_json: Array<{
+    rule_id: string;
+    severity: string;
+    field: string;
+    title: string;
+    old_value: unknown;
+    new_value: unknown;
+    remediation: string;
+  }>;
+  compared_at: string;
+}
