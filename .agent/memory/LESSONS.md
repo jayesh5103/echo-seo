@@ -11,3 +11,8 @@
   - Never score `FAQPage` as a Google SERP opportunity (retired May 7, 2026) or reference `FID` (replaced by `INP`).
   - Never fabricate numeric search volumes or keyword difficulties when GSC/paid APIs are absent (`null` only).
 - **WCAG Contrast Math**: Always alpha-blend translucent foreground/background colors against parent backgrounds before computing relative luminance; naive hex-only checks misreport dark-glass UIs.
+
+## 2026-12-20 — Phase 2 (4-Pillar Audit Engines & Pipeline)
+- **WAF Honesty Gate Condition**: Cloudflare/WAF `403` challenges include non-empty challenge HTML (`raw_html`), so checking `home_render.waf_suspected and not home_render.raw_html.strip()` silently bypassed the WAF halt. Check `home_render.waf_suspected` directly so blocked targets immediately stop with `blocked_by_waf` and `null` scores.
+- **Hreflang Return-Tag Reciprocity**: Exclude `x-default` entries when verifying reciprocal language return links between localized pages; otherwise a page declaring `x-default` back to the primary URL masks missing `hreflang="en"` return tags.
+- **Settings Attribute & Fetcher Headers**: `Settings` exposes `settings.artifacts_path` (computed property over `echo_artifacts_dir`), and `safe_fetch` accepts custom headers via `extra_headers=` rather than `headers=`.

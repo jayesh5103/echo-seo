@@ -14,14 +14,14 @@
 - [x] **1.4** SSRF guard (`url_safety.py`), `safe_fetch`, TLS/header inspector (`transport_engine.py`), RFC 9309 `robots.txt` & XML/Gzip/Atom `sitemap.py` + unit tests
 - [x] **1.5** Bounded BFS crawler (`bfs_crawler.py`) & Playwright renderer (`renderer.py`: SPA detector, `js_gap`, accessibility tree, WCAG DOM telemetry, screenshots) + unit tests
 
-## Phase 2 — 4-Pillar Audit Engines & Pipeline [NEXT]
-- [ ] **2.1** `seo_engine.py` & `schema_engine.py` (Technical, On-Page, Images, Hreflang, JSON-LD validator/generator + 2026 deprecations) + tests
-- [ ] **2.2** `aeo_engine.py` (40–60w answer blocks, PAA/question headings, SXO page-type matcher, entity graph) + tests
-- [ ] **2.3** `geo_engine.py` & `agentic_engine.py` (17 AI bot policy matrix, Citability score, `llms.txt`, `Content-Signal`, Markdown, WebMCP) + tests
-- [ ] **2.4** `wcag_engine.py` (POUR: alpha-blended contrast AA/AAA, alt taxonomy, headings/landmarks, keyboard/focus, 24x24px touch targets, forms) + tests
-- [ ] **2.5** `scorer.py`, `json_validator.py`, `fix_kit_generator.py`, async job worker & SSE progress endpoint + tests
+## Phase 2 — 4-Pillar Audit Engines & Pipeline [COMPLETE — 54 backend tests @ 91% cov, 0 ruff, 0 mypy]
+- [x] **2.1** `seo_engine.py` & `schema_engine.py` (Technical, On-Page, Images, Hreflang, JSON-LD validator/generator + 2026 deprecations) + tests
+- [x] **2.2** `aeo_engine.py` (40–60w answer blocks, PAA/question headings, SXO page-type matcher, entity graph) + tests
+- [x] **2.3** `geo_engine.py` & `agentic_engine.py` (17 AI bot policy matrix, Citability score, `llms.txt`, `Content-Signal`, Markdown, WebMCP) + tests
+- [x] **2.4** `wcag_engine.py` (POUR: alpha-blended contrast AA/AAA, alt taxonomy, headings/landmarks, keyboard/focus, 24x24px touch targets, forms) + tests
+- [x] **2.5** `scorer.py`, `json_validator.py`, `fix_kit_generator.py`, async job worker & SSE progress endpoint + tests
 
-## Phase 3 — Google GSC, GA4, PSI/CrUX & Drift Monitoring
+## Phase 3 — Google GSC, GA4, PSI/CrUX & Drift Monitoring [NEXT]
 - [ ] **3.1** Google OAuth2 PKCE + Service Account auth service & credential tier detector + tests
 - [ ] **3.2** GSC client (Search Analytics, Quick Wins pos 4–10, URL Inspection, Sitemaps, 2025–2026 caveat flag) + tests
 - [ ] **3.3** GA4 client (Organic Search + AI Assistants channel, landing page correlation) + tests

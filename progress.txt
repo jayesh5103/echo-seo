@@ -1,6 +1,6 @@
 # EchoSEO Build Progress (Synced with .agent/memory/PROGRESS.md)
-Current Phase: Phase 1 [COMPLETE] -> Next: Phase 2 / 2.1 (SEO & Schema Engines)
-Tests: Backend 35 passed (90% cov, 0 ruff, 0 mypy) | Frontend 2 passed (axe-core AA 0 violations, clean Next.js build)
+Current Phase: Phase 2 [COMPLETE] -> Next: Phase 3 / 3.1 (Google OAuth2 PKCE + Service Account Vault)
+Tests: Backend 54 passed (91% cov, 0 ruff, 0 mypy) | Frontend 2 passed (axe-core AA 0 violations, clean Next.js build)
 
 [x] Phase 0: Scope, PRD, SRS, Architecture, Tech Stack, ER Diagram (Chen + Crow's Foot), DB Dictionary, User Flows, Design System, Testing Plan, Memory Layer
 [x] Phase 1.1: Initialize Git, backend/ (FastAPI + Python 3.12), frontend/ (Next.js 15), CI workflow
@@ -8,11 +8,11 @@ Tests: Backend 35 passed (90% cov, 0 ruff, 0 mypy) | Frontend 2 passed (axe-core
 [x] Phase 1.3: Local Auth & Property CRUD APIs with cross-tenant isolation + tests
 [x] Phase 1.4: SSRF Guard (url_safety), Transport check, robots.txt & Sitemap discovery + tests
 [x] Phase 1.5: Bounded BFS Crawler & Playwright Renderer (js_gap + accessibility tree + screenshots) + tests
-[ ] Phase 2.1: SEO Engine & Schema Engine + tests
-[ ] Phase 2.2: AEO Engine + tests
-[ ] Phase 2.3: GEO & Agentic Engine + tests
-[ ] Phase 2.4: WCAG 2.2 POUR Engine + tests
-[ ] Phase 2.5: Weighted Scorer, Envelope Validator, Fix Kit Generator & Async Worker/SSE + tests
+[x] Phase 2.1: SEO Engine & Schema Engine + tests
+[x] Phase 2.2: AEO Engine + tests
+[x] Phase 2.3: GEO & Agentic Engine + tests
+[x] Phase 2.4: WCAG 2.2 POUR Engine + tests
+[x] Phase 2.5: Weighted Scorer, Envelope Validator, Fix Kit Generator & Async Worker/SSE + tests
 [ ] Phase 3.1: Google OAuth2 PKCE + Service Account Vault + tests
 [ ] Phase 3.2: GSC Client + tests
 [ ] Phase 3.3: GA4 Client + tests
