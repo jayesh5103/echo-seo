@@ -21,14 +21,14 @@
 - [x] **2.4** `wcag_engine.py` (POUR: alpha-blended contrast AA/AAA, alt taxonomy, headings/landmarks, keyboard/focus, 24x24px touch targets, forms) + tests
 - [x] **2.5** `scorer.py`, `json_validator.py`, `fix_kit_generator.py`, async job worker & SSE progress endpoint + tests
 
-## Phase 3 — Google GSC, GA4, PSI/CrUX & Drift Monitoring [NEXT]
-- [ ] **3.1** Google OAuth2 PKCE + Service Account auth service & credential tier detector + tests
-- [ ] **3.2** GSC client (Search Analytics, Quick Wins pos 4–10, URL Inspection, Sitemaps, 2025–2026 caveat flag) + tests
-- [ ] **3.3** GA4 client (Organic Search + AI Assistants channel, landing page correlation) + tests
-- [ ] **3.4** PSI v5 (`AGENTIC_BROWSING` X/N + CWV) & CrUX 25-week history client + tests
-- [ ] **3.5** Drift Baseline & 17-Rule Diff Engine + tests
+## Phase 3 — Google GSC, GA4, PSI/CrUX & Drift Monitoring [COMPLETE — 69 backend tests @ 90% cov, 0 ruff, 0 mypy]
+- [x] **3.1** Google OAuth2 PKCE + Service Account auth service & credential tier detector + tests
+- [x] **3.2** GSC client (Search Analytics, Quick Wins pos 4–10, URL Inspection, Sitemaps, 2025–2026 caveat flag) + tests
+- [x] **3.3** GA4 client (Organic Search + AI Assistants channel, landing page correlation) + tests
+- [x] **3.4** PSI v5 (`AGENTIC_BROWSING` X/N + CWV) & CrUX 25-week history client + tests
+- [x] **3.5** Drift Baseline & 17-Rule Diff Engine + tests
 
-## Phase 4 — Blog Studio, Exports & Poe/Echo UI
+## Phase 4 — Blog Studio, Exports & Poe/Echo UI [NEXT]
 - [ ] **4.1** Blog Studio backend (`clusterer`, `brief_gen`, `eeat_scorer`, deterministic `humanizer`, pre-publish gate) + tests
 - [ ] **4.2** Exporters (Interactive HTML Workbench, Markdown, A4 PDF, XLSX, Fix Kit ZIP) + tests
 - [ ] **4.3** Frontend design tokens (`tokens.css`) & Poe/Echo UI primitives (`GlassCard`, `PillButton`, `StatusBadge`, `ScoreRing`, `SkeletonBlock`) + Vitest + `axe-core` tests

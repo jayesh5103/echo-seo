@@ -16,3 +16,7 @@
 - **WAF Honesty Gate Condition**: Cloudflare/WAF `403` challenges include non-empty challenge HTML (`raw_html`), so checking `home_render.waf_suspected and not home_render.raw_html.strip()` silently bypassed the WAF halt. Check `home_render.waf_suspected` directly so blocked targets immediately stop with `blocked_by_waf` and `null` scores.
 - **Hreflang Return-Tag Reciprocity**: Exclude `x-default` entries when verifying reciprocal language return links between localized pages; otherwise a page declaring `x-default` back to the primary URL masks missing `hreflang="en"` return tags.
 - **Settings Attribute & Fetcher Headers**: `Settings` exposes `settings.artifacts_path` (computed property over `echo_artifacts_dir`), and `safe_fetch` accepts custom headers via `extra_headers=` rather than `headers=`.
+
+## 2026-12-20 — Phase 3 (Google Integrations & Drift Monitoring)
+- **Pydantic v2 `BaseModel.schema_json` Shadowing**: Naming a Pydantic v2 response field `schema_json` clashes with the deprecated `BaseModel.schema_json()` classmethod under strict `mypy`. Use `structured_data_json: ... = Field(validation_alias="schema_json", serialization_alias="schema_json")` with `populate_by_name=True` to keep clean SQLAlchemy ORM attribute reads and identical JSON wire keys with zero warnings or mypy errors.
+- **`httpx.AsyncClient(params=...)` List Typing**: `mypy --strict` treats `list` as invariant, so annotate query parameter lists passed to `httpx.AsyncClient.get` as `list[tuple[str, str | int | float | bool | None]]`.

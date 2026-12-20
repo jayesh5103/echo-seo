@@ -10,3 +10,4 @@ See [.agent/memory/LESSONS.md](./.agent/memory/LESSONS.md) for the canonical log
 - 2026-12-20: WAF `403` challenges return non-empty challenge HTML, so check `home_render.waf_suspected` directly (never gate on empty `raw_html`) to halt with `blocked_by_waf` and `null` scores.
 - 2026-12-20: Exclude `x-default` when checking bidirectional hreflang return tags so fallback links do not mask missing language return links.
 - 2026-12-20: `Settings` exposes `settings.artifacts_path` (not `artifacts_dir`), and `safe_fetch` accepts custom request headers via `extra_headers=`.
+- 2026-12-20: Avoid naming Pydantic v2 response fields `schema_json` directly (shadows `BaseModel.schema_json`); use `validation_alias="schema_json"` + `serialization_alias="schema_json"` with `populate_by_name=True`.
