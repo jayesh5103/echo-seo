@@ -1,0 +1,6 @@
+[test]
+timeout = 30000
+
+[playwright]
+browserName = "chromium"
+headless = true
