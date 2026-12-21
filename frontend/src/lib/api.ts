@@ -191,3 +191,96 @@ export interface DriftComparisonDto {
   }>;
   compared_at: string;
 }
+
+export interface DashboardSummaryDto {
+  properties: PropertySummaryDto[];
+  overall_health: number | null;
+  total_issues: number;
+  severity_counts: {
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+    info: number;
+  };
+  pillar_counts: {
+    seo: number;
+    aeo: number;
+    geo: number;
+    wcag: number;
+  };
+  quick_wins: PlainEnglishFindingDto[];
+  trend: Array<{ date: string; score: number }>;
+  category_scores: {
+    seo: number | null;
+    aeo: number | null;
+    geo: number | null;
+    wcag: number | null;
+  };
+  generated_at: string;
+}
+
+export interface PropertySummaryDto {
+  id: string;
+  name: string;
+  root_url: string;
+  asset_type: string;
+  latest_health_score: number | null;
+  latest_seo_score: number | null;
+  latest_aeo_score: number | null;
+  latest_geo_score: number | null;
+  latest_wcag_score: number | null;
+  latest_status: string | null;
+  pages_crawled: number;
+  last_audited_at: string | null;
+  target_url: string | null;
+}
+
+export interface PlainEnglishFindingDto {
+  id: string;
+  audit_run_id: string;
+  crawled_page_id: string | null;
+  pillar: "SEO" | "AEO" | "GEO" | "WCAG";
+  category: string;
+  rule_id: string;
+  severity: "Critical" | "High" | "Medium" | "Low" | "Info";
+  wcag_level: "A" | "AA" | "AAA" | null;
+  title: string;
+  evidence: string;
+  recommendation: string;
+  effort: string;
+  surface: string;
+  verify_check: string;
+  is_resolved: boolean;
+  plain_english: {
+    title: string;
+    what_it_means: string;
+    why_it_matters: string;
+    how_to_fix: string;
+    business_impact: string;
+    fix_effort: string;
+    estimated_traffic_impact: string;
+  };
+}
+
+export interface ExecutiveEnvelopeDto {
+  audit_id: string;
+  target_url: string;
+  status: string;
+  scores: {
+    health: number | null;
+    seo: number | null;
+    aeo: number | null;
+    geo: number | null;
+    wcag: number | null;
+  };
+  pages_crawled: number;
+  created_at: string | null;
+  completed_at: string | null;
+  findings: PlainEnglishFindingDto[];
+  top_priorities: PlainEnglishFindingDto[];
+  impact_summary: string;
+  total_findings: number;
+  resolved_count: number;
+  property_name: string;
+}

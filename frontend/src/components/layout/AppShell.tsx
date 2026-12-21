@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 
 const NAV_ITEMS = [
-  { href: "/workspace", label: "Workspace", Icon: LayoutDashboard },
+  { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+  { href: "/workspace", label: "Workspace", Icon: Activity },
   { href: "/telemetry", label: "GSC & GA4", Icon: BarChart3 },
   { href: "/blog", label: "Blog Studio", Icon: FileText },
   { href: "/drift", label: "Drift", Icon: GitCompare },
