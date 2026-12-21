@@ -35,6 +35,12 @@
 - [x] **4.4** Frontend routes (`/`, `/auth/login`, `/workspace`, `/properties/new`, `/audits/[id]`, `/telemetry`, `/blog`, `/drift`, `/settings/integrations`) + tests
 - [x] **4.5** Full `design-audit` `axe-core` sweep, Next.js production build, and memory checkpoint (ready for optional GitHub push to `jayesh5103/echo-seo`)
 
-## Phase 5 — Live E2E & GitHub Push [COMPLETE]
-- [x] **5.1** Playwright browser E2E tests against live uvicorn + Next.js dev servers (4/4 passing: backend health API, hero/home page, login page, all public App Router routes)
-- [x] **5.2** Pushed `main` branch to GitHub `jayesh5103/echo-seo` (commit `ec17b6e`)
+## Phase 5 — Human-Readable Dashboard, KPI Charts & Executive Reports [COMPLETE — 77 backend @ 89% cov, 12 frontend + axe-core AA, clean Next.js build, 4 E2E passing]
+- [x] **5.1** Plain-English issue library (every audit rule_id mapped to what-it-means / why-it-matters / how-to-fix / business-impact / fix-effort / traffic-impact for non-technical audiences)
+- [x] **5.2** Dashboard KPI summary API (`/api/v1/dashboard/summary`): overall health, 4-pillar category scores, issue counts by severity/pillar, quick wins, 30-day health trend
+- [x] **5.3** Executive report API (`/api/v1/reports/executive/{audit_id}`): HTML + PDF with impact summary, top priorities, and plain-English findings
+- [x] **5.4** Plain-English findings endpoint (`/api/v1/audits/{id}/findings/plain`) with enriched `plain_english` block on every finding
+- [x] **5.5** Frontend dashboard page (`/dashboard`): KPI cards, HealthTrendChart line chart, CategoryScoreChart radar chart, SeverityDistributionChart donut chart, plain-English issue cards, property switcher
+- [x] **5.6** Frontend human-readable audit report page (`/audits/[id]/report`): executive summary, top priorities, all findings with plain-English explanations, print + PDF download
+- [x] **5.7** Recharts charting library, updated AppShell navigation (Dashboard added), verified typecheck/lint/test/build, 4 E2E tests pass
+- [x] **5.8** Pushed `main` to GitHub `jayesh5103/echo-seo` (commit `1a4d255`)
