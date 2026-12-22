@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import pytest
 from sqlalchemy.orm import Session
 
 from app.core.database import Base, build_engine
-from app.models import Competitor, CompetitorKeywordGap, ContentGap, User
+from app.models import Competitor, CompetitorKeywordGap, User
 from app.services.content_gaps import ContentGapError
 from app.services.content_gaps.service import (
     add_content_gap,
     delete_content_gap,
-    generate_brief_from_gap,
     get_content_gap,
     import_competitor_gaps,
     list_content_gaps,
@@ -42,9 +41,8 @@ def test_add_and_list_content_gaps() -> None:
     """Content gaps can be added and listed for a user."""
     with _memory_session() as db:
         user = _create_user(db)
-
-        gap1 = add_content_gap(db, user.id, "running shoes")
-        gap2 = add_content_gap(db, user.id, "best coffee maker")
+        add_content_gap(db, user.id, "running shoes")
+        add_content_gap(db, user.id, "best coffee maker")
 
         gaps = list_content_gaps(db, user.id)
         assert len(gaps) == 2

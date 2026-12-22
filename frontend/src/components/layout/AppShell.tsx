@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { href: "/workspace", label: "Workspace", Icon: Activity },
   { href: "/competitors", label: "Competitors", Icon: GitCompare },
   { href: "/content-gaps", label: "Content Gaps", Icon: FileText },
+  { href: "/local-seo", label: "Local SEO", Icon: Activity },
   { href: "/telemetry", label: "GSC & GA4", Icon: BarChart3 },
   { href: "/blog", label: "Blog Studio", Icon: Activity },
   { href: "/drift", label: "Drift", Icon: GitCompare },

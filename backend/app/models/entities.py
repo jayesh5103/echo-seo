@@ -61,6 +61,9 @@ class User(Base):
     content_gaps: Mapped[list[ContentGap]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    local_businesses: Mapped[list[LocalBusiness]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class GoogleConnection(Base):
@@ -127,6 +130,9 @@ class Property(Base):
     )
     drift_baselines: Mapped[list[DriftBaseline]] = relationship(
         back_populates="property", cascade="all, delete-orphan"
+    )
+    local_business: Mapped[LocalBusiness | None] = relationship(
+        back_populates="property", cascade="all, delete-orphan", uselist=False
     )
 
 
@@ -584,3 +590,109 @@ class ContentGap(Base):
     content_draft: Mapped[ContentDraft | None] = relationship(
         back_populates="content_gaps"
     )
+
+
+class LocalBusiness(Base):
+    """Local business profile tracked for Local SEO (NAP, GBP, citations)."""
+
+    __tablename__ = "local_businesses"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    property_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    business_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    category: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    website: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    google_business_profile_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    rating: Mapped[float | None] = mapped_column(Float, nullable=True)
+    review_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "business_name", name="uq_local_businesses_user_name"),
+    )
+
+    user: Mapped[User] = relationship(back_populates="local_businesses")
+    property: Mapped[Property | None] = relationship(back_populates="local_business")
+    citations: Mapped[list[LocalCitation]] = relationship(
+        back_populates="local_business", cascade="all, delete-orphan"
+    )
+    rankings: Mapped[list[LocalRanking]] = relationship(
+        back_populates="local_business", cascade="all, delete-orphan"
+    )
+
+
+class LocalCitation(Base):
+    """Directory citation for a local business with NAP consistency tracking."""
+
+    __tablename__ = "local_citations"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    local_business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("local_businesses.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    directory: Mapped[str] = mapped_column(String(120), nullable=False)
+    url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    business_name_on_listing: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    address_on_listing: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    phone_on_listing: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    # status: consistent / inconsistent / missing
+    status: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="consistent"
+    )
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    checked_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    local_business: Mapped[LocalBusiness] = relationship(back_populates="citations")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "local_business_id",
+            "directory",
+            name="uq_local_citations_business_directory",
+        ),
+    )
+
+
+class LocalRanking(Base):
+    """Local pack ranking snapshot for a local business keyword."""
+
+    __tablename__ = "local_rankings"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    local_business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("local_businesses.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    keyword: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    map_pack_position: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    organic_position: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    captured_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    local_business: Mapped[LocalBusiness] = relationship(back_populates="rankings")

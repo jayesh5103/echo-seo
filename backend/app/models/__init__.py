@@ -16,6 +16,9 @@ from app.models.entities import (
     Ga4MetricDaily,
     GoogleConnection,
     GscMetricDaily,
+    LocalBusiness,
+    LocalCitation,
+    LocalRanking,
     Property,
     User,
 )
@@ -36,6 +39,9 @@ __all__ = [
     "Ga4MetricDaily",
     "GoogleConnection",
     "GscMetricDaily",
+    "LocalBusiness",
+    "LocalCitation",
+    "LocalRanking",
     "Property",
     "User",
 ]

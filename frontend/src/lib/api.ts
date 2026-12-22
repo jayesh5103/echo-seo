@@ -384,3 +384,87 @@ export interface GenerateBriefFromGapResponse {
   gap_id: string;
   target_keyword: string;
 }
+
+export interface LocalBusinessDto {
+  id: string;
+  user_id: string;
+  property_id: string | null;
+  business_name: string;
+  category: string | null;
+  address: string | null;
+  phone: string | null;
+  website: string | null;
+  google_business_profile_url: string | null;
+  rating: number | null;
+  review_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LocalCitationDto {
+  id: string;
+  local_business_id: string;
+  directory: string;
+  url: string | null;
+  business_name_on_listing: string | null;
+  address_on_listing: string | null;
+  phone_on_listing: string | null;
+  status: string;
+  notes: string | null;
+  checked_at: string;
+}
+
+export interface LocalRankingDto {
+  id: string;
+  local_business_id: string;
+  keyword: string;
+  map_pack_position: number | null;
+  organic_position: number | null;
+  captured_at: string;
+}
+
+export interface NAPConsistencyDto {
+  total_citations: number;
+  consistent: number;
+  inconsistent: number;
+  missing: number;
+  consistency_pct: number;
+}
+
+export interface CreateLocalBusinessRequest {
+  business_name: string;
+  category?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  google_business_profile_url?: string | null;
+  rating?: number | null;
+  review_count?: number;
+  property_id?: string | null;
+}
+
+export interface UpdateLocalBusinessRequest {
+  category?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  google_business_profile_url?: string | null;
+  rating?: number | null;
+  review_count?: number;
+}
+
+export interface AddCitationRequest {
+  directory: string;
+  url?: string | null;
+  business_name_on_listing?: string | null;
+  address_on_listing?: string | null;
+  phone_on_listing?: string | null;
+  status?: string;
+  notes?: string | null;
+}
+
+export interface AddRankingRequest {
+  keyword: string;
+  map_pack_position?: number | null;
+  organic_position?: number | null;
+}
