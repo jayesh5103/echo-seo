@@ -53,3 +53,11 @@
 - [x] **6.1.5** Frontend `/competitors` list page + `/competitors/[id]` detail page
 - [x] **6.1.6** Components: CompetitorCard, CompetitorTrendChart (Recharts), KeywordGapTable, AddCompetitorForm
 - [x] **6.1.7** AppShell navigation updated, verified typecheck/lint/test/build, pushed to GitHub
+
+## Phase 6.2 — Content Gap Analysis Module [COMPLETE — 90 backend @ 87% cov, 12 frontend + axe-core AA, clean Next.js build]
+- [x] **6.2.1** ContentGap model + Alembic migration
+- [x] **6.2.2** Content Gap service (CRUD, import from competitor, brief generation via Blog Studio)
+- [x] **6.2.3** Content Gap API router (`/api/v1/content-gaps`, list/create/update/delete/brief/import)
+- [x] **6.2.4** Frontend `/content-gaps` list page + `/content-gaps/[id]` detail page
+- [x] **6.2.5** Components: ContentGapCard, AddContentGapForm, GenerateBriefFromGapForm
+- [x] **6.2.6** AppShell navigation updated, verified typecheck/lint/test/build, pushed to GitHub
