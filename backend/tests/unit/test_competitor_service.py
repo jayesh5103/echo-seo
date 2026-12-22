@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.core.database import Base, build_engine
-from app.models import Competitor, User
+from app.models import User
 from app.services.competitor import CompetitorError
 from app.services.competitor.service import (
     add_competitor,
@@ -45,7 +45,7 @@ def test_add_and_list_competitors() -> None:
         user = _create_user(db)
 
         comp1 = add_competitor(db, user.id, "Example Store", "example.com")
-        comp2 = add_competitor(db, user.id, "Shop Rivals", "shoprivals.com")
+        add_competitor(db, user.id, "Shop Rivals", "shoprivals.com")
 
         competitors = list_competitors(db, user.id)
         assert len(competitors) == 2

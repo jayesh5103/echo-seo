@@ -337,3 +337,50 @@ export interface AddKeywordGapRequest {
   our_position?: number | null;
   status?: string;
 }
+
+export interface ContentGapDto {
+  id: string;
+  user_id: string;
+  competitor_id: string | null;
+  competitor_name: string | null;
+  keyword: string;
+  competitor_position: number | null;
+  our_position: number | null;
+  search_volume: number | null;
+  keyword_difficulty: number | null;
+  status: string;
+  content_draft_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateContentGapRequest {
+  keyword: string;
+  competitor_id?: string | null;
+  competitor_position?: number | null;
+  our_position?: number | null;
+  search_volume?: number | null;
+  keyword_difficulty?: number | null;
+  status?: string;
+}
+
+export interface UpdateContentGapRequest {
+  competitor_position?: number | null;
+  our_position?: number | null;
+  search_volume?: number | null;
+  keyword_difficulty?: number | null;
+  status?: string;
+}
+
+export interface GenerateBriefFromGapRequest {
+  property_id: string;
+  title?: string;
+  author_name?: string;
+}
+
+export interface GenerateBriefFromGapResponse {
+  brief: Record<string, unknown>;
+  draft_id: string;
+  gap_id: string;
+  target_keyword: string;
+}

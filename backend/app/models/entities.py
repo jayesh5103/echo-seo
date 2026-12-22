@@ -58,6 +58,9 @@ class User(Base):
     competitors: Mapped[list[Competitor]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    content_gaps: Mapped[list[ContentGap]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class GoogleConnection(Base):
@@ -450,6 +453,7 @@ class ContentDraft(Base):
     )
 
     cluster: Mapped[ContentCluster | None] = relationship(back_populates="drafts")
+    content_gaps: Mapped[list[ContentGap]] = relationship(back_populates="content_draft")
 
 
 class Competitor(Base):
@@ -479,6 +483,9 @@ class Competitor(Base):
         back_populates="competitor", cascade="all, delete-orphan"
     )
     keyword_gaps: Mapped[list[CompetitorKeywordGap]] = relationship(
+        back_populates="competitor", cascade="all, delete-orphan"
+    )
+    content_gaps: Mapped[list[ContentGap]] = relationship(
         back_populates="competitor", cascade="all, delete-orphan"
     )
 
@@ -527,3 +534,53 @@ class CompetitorKeywordGap(Base):
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="identified")
 
     competitor: Mapped[Competitor] = relationship(back_populates="keyword_gaps")
+
+
+class ContentGap(Base):
+    """Keyword/content opportunity where a competitor ranks but the user does not."""
+
+    __tablename__ = "content_gaps"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    competitor_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("competitors.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    keyword: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    competitor_position: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    our_position: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    search_volume: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    keyword_difficulty: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="identified"
+    )
+    content_draft_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("content_drafts.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "keyword", name="uq_content_gaps_user_keyword"),
+    )
+
+    user: Mapped[User] = relationship(back_populates="content_gaps")
+    competitor: Mapped[Competitor | None] = relationship(back_populates="content_gaps")
+    content_draft: Mapped[ContentDraft | None] = relationship(
+        back_populates="content_gaps"
+    )
