@@ -284,3 +284,56 @@ export interface ExecutiveEnvelopeDto {
   resolved_count: number;
   property_name: string;
 }
+
+export interface CompetitorDto {
+  id: string;
+  user_id: string;
+  name: string;
+  domain: string;
+  created_at: string;
+  latest_snapshot: {
+    id: string;
+    seo_score: number | null;
+    wcag_score: number | null;
+    geo_score: number | null;
+    title: string | null;
+    h1: string | null;
+    word_count: number;
+    has_schema: boolean;
+    captured_at: string;
+  } | null;
+}
+
+export interface CompetitorSnapshotDto {
+  id: string;
+  competitor_id: string;
+  seo_score: number | null;
+  wcag_score: number | null;
+  geo_score: number | null;
+  title: string | null;
+  h1: string | null;
+  word_count: number;
+  has_schema: boolean;
+  captured_at: string;
+}
+
+export interface CompetitorKeywordGapDto {
+  id: string;
+  competitor_id: string;
+  keyword: string;
+  competitor_position: number | null;
+  our_position: number | null;
+  status: string;
+}
+
+export interface CreateCompetitorRequest {
+  name: string;
+  domain: string;
+}
+
+export interface AddKeywordGapRequest {
+  keyword: string;
+  competitor_position?: number | null;
+  our_position?: number | null;
+  status?: string;
+}

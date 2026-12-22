@@ -23,6 +23,7 @@ dependencies = [
     "email-validator>=2.2.0",
     "python-multipart>=0.0.18",
     "playwright>=1.49.0",
+    "celery[redis]>=5.4.0",
 ]
 
 [project.optional-dependencies]

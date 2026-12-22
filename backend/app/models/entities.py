@@ -55,6 +55,9 @@ class User(Base):
     properties: Mapped[list[Property]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    competitors: Mapped[list[Competitor]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class GoogleConnection(Base):
@@ -447,3 +450,80 @@ class ContentDraft(Base):
     )
 
     cluster: Mapped[ContentCluster | None] = relationship(back_populates="drafts")
+
+
+class Competitor(Base):
+    """Competitor domain tracked for intelligence comparison."""
+
+    __tablename__ = "competitors"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    domain: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "domain", name="uq_competitors_user_domain"),
+    )
+
+    user: Mapped[User] = relationship(back_populates="competitors")
+    snapshots: Mapped[list[CompetitorSnapshot]] = relationship(
+        back_populates="competitor", cascade="all, delete-orphan"
+    )
+    keyword_gaps: Mapped[list[CompetitorKeywordGap]] = relationship(
+        back_populates="competitor", cascade="all, delete-orphan"
+    )
+
+
+class CompetitorSnapshot(Base):
+    """Periodic crawl snapshot of a competitor."""
+
+    __tablename__ = "competitor_snapshots"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    competitor_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("competitors.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    seo_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    wcag_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    geo_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    title: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    h1: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    word_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    has_schema: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    captured_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    competitor: Mapped[Competitor] = relationship(back_populates="snapshots")
+
+
+class CompetitorKeywordGap(Base):
+    """Keyword gap between user and competitor."""
+
+    __tablename__ = "competitor_keyword_gaps"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    competitor_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("competitors.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    keyword: Mapped[str] = mapped_column(String(255), nullable=False)
+    competitor_position: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    our_position: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="identified")
+
+    competitor: Mapped[Competitor] = relationship(back_populates="keyword_gaps")

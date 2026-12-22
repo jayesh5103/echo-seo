@@ -15,9 +15,10 @@ import {
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/workspace", label: "Workspace", Icon: Activity },
+  { href: "/competitors", label: "Competitors", Icon: GitCompare },
   { href: "/telemetry", label: "GSC & GA4", Icon: BarChart3 },
   { href: "/blog", label: "Blog Studio", Icon: FileText },
-  { href: "/drift", label: "Drift", Icon: GitCompare },
+  { href: "/drift", label: "Drift", Icon: Activity },
   { href: "/settings/integrations", label: "Integrations", Icon: Settings },
 ];
 

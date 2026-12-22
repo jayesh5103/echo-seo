@@ -3,6 +3,9 @@
 from app.models.entities import (
     AuditFinding,
     AuditRun,
+    Competitor,
+    CompetitorKeywordGap,
+    CompetitorSnapshot,
     ContentCluster,
     ContentDraft,
     CrawledPage,
@@ -19,6 +22,9 @@ from app.models.entities import (
 __all__ = [
     "AuditFinding",
     "AuditRun",
+    "Competitor",
+    "CompetitorKeywordGap",
+    "CompetitorSnapshot",
     "ContentCluster",
     "ContentDraft",
     "CrawledPage",
