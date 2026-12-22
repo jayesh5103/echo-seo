@@ -61,3 +61,11 @@
 - [x] **6.2.4** Frontend `/content-gaps` list page + `/content-gaps/[id]` detail page
 - [x] **6.2.5** Components: ContentGapCard, AddContentGapForm, GenerateBriefFromGapForm
 - [x] **6.2.6** AppShell navigation updated, verified typecheck/lint/test/build, pushed to GitHub
+
+## Phase 6.3 — Local SEO Module [COMPLETE — 99 backend @ 86% cov, 12 frontend + axe-core AA, clean Next.js build]
+- [x] **6.3.1** LocalBusiness, LocalCitation, LocalRanking models + Alembic migration
+- [x] **6.3.2** Local SEO service (CRUD, citations, rankings, NAP consistency)
+- [x] **6.3.3** Local SEO API router (`/api/v1/local-seo`, businesses/citations/NAP/rankings)
+- [x] **6.3.4** Frontend `/local-seo` list page + `/local-seo/[id]` detail page
+- [x] **6.3.5** Components: LocalBusinessCard, NAPConsistencyCard, CitationTable, RankingTable, AddLocalBusinessForm
+- [x] **6.3.6** AppShell navigation updated, verified typecheck/lint/test/build, pushed to GitHub
