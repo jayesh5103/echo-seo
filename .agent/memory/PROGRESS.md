@@ -44,3 +44,12 @@
 - [x] **5.6** Frontend human-readable audit report page (`/audits/[id]/report`): executive summary, top priorities, all findings with plain-English explanations, print + PDF download
 - [x] **5.7** Recharts charting library, updated AppShell navigation (Dashboard added), verified typecheck/lint/test/build, 4 E2E tests pass
 - [x] **5.8** Pushed `main` to GitHub `jayesh5103/echo-seo` (commit `1a4d255`)
+
+## Phase 6.1 — Competitor Intelligence Module [COMPLETE — 82 backend @ 88% cov, 12 frontend + axe-core AA, clean Next.js build]
+- [x] **6.1.1** Competitor, CompetitorSnapshot, CompetitorKeywordGap models + Alembic migration
+- [x] **6.1.2** Celery app + beat schedule (Redis broker, weekly competitor crawling)
+- [x] **6.1.3** Competitor service (CRUD, manual crawl via Playwright renderer, keyword gap management)
+- [x] **6.1.4** Competitor API router (`/api/v1/competitors`, list/create/delete/crawl/snapshots/gaps)
+- [x] **6.1.5** Frontend `/competitors` list page + `/competitors/[id]` detail page
+- [x] **6.1.6** Components: CompetitorCard, CompetitorTrendChart (Recharts), KeywordGapTable, AddCompetitorForm
+- [x] **6.1.7** AppShell navigation updated, verified typecheck/lint/test/build, pushed to GitHub
