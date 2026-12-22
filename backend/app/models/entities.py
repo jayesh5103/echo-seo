@@ -134,6 +134,9 @@ class Property(Base):
     local_business: Mapped[LocalBusiness | None] = relationship(
         back_populates="property", cascade="all, delete-orphan", uselist=False
     )
+    products: Mapped[list[Product]] = relationship(
+        back_populates="property", cascade="all, delete-orphan"
+    )
 
 
 class AuditRun(Base):
@@ -696,3 +699,53 @@ class LocalRanking(Base):
     )
 
     local_business: Mapped[LocalBusiness] = relationship(back_populates="rankings")
+
+
+class Product(Base):
+    """E-commerce product tracked for schema, price, and stock monitoring."""
+
+    __tablename__ = "products"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    url: Mapped[str] = mapped_column(String(1024), nullable=False)
+    sku: Mapped[str | None] = mapped_column(String(120), nullable=True, index=True)
+    title: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    price: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    stock_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    schema_valid: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    last_checked: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    property: Mapped[Property] = relationship(back_populates="products")
+    changes: Mapped[list[ProductChange]] = relationship(
+        back_populates="product", cascade="all, delete-orphan"
+    )
+
+
+class ProductChange(Base):
+    """Detected change on a product page (price, stock, title, schema)."""
+
+    __tablename__ = "product_changes"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("products.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    field: Mapped[str] = mapped_column(String(64), nullable=False)
+    old_value: Mapped[str | None] = mapped_column(Text, nullable=True)
+    new_value: Mapped[str | None] = mapped_column(Text, nullable=True)
+    detected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    product: Mapped[Product] = relationship(back_populates="changes")

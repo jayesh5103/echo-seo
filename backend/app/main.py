@@ -10,6 +10,7 @@ from app.api.v1.competitors import router as competitors_router
 from app.api.v1.content_gaps import router as content_gaps_router
 from app.api.v1.dashboard_reports import router as dashboard_reports_router
 from app.api.v1.drift import router as drift_router
+from app.api.v1.ecommerce import router as ecommerce_router
 from app.api.v1.exports import router as exports_router
 from app.api.v1.google import router as google_router
 from app.api.v1.local_seo import router as local_seo_router
@@ -46,6 +47,7 @@ def create_app() -> FastAPI:
     application.include_router(dashboard_reports_router)
     application.include_router(google_router)
     application.include_router(local_seo_router)
+    application.include_router(ecommerce_router)
     application.include_router(drift_router)
     application.include_router(blog_router)
     application.include_router(exports_router)

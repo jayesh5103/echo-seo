@@ -19,6 +19,8 @@ from app.models.entities import (
     LocalBusiness,
     LocalCitation,
     LocalRanking,
+    Product,
+    ProductChange,
     Property,
     User,
 )
@@ -42,6 +44,8 @@ __all__ = [
     "LocalBusiness",
     "LocalCitation",
     "LocalRanking",
+    "Product",
+    "ProductChange",
     "Property",
     "User",
 ]

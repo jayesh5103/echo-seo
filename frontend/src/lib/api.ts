@@ -468,3 +468,30 @@ export interface AddRankingRequest {
   map_pack_position?: number | null;
   organic_position?: number | null;
 }
+
+export interface ProductDto {
+  id: string;
+  property_id: string;
+  url: string;
+  sku: string | null;
+  title: string | null;
+  price: string | null;
+  stock_status: string | null;
+  schema_valid: boolean;
+  last_checked: string;
+}
+
+export interface ProductChangeDto {
+  id: string;
+  product_id: string;
+  field: string;
+  old_value: string | null;
+  new_value: string | null;
+  detected_at: string;
+}
+
+export interface CreateProductRequest {
+  property_id: string;
+  url: string;
+  sku?: string | null;
+}

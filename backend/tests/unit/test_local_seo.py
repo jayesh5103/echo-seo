@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.core.database import Base, build_engine
-from app.models import LocalBusiness, User
+from app.models import User
 from app.services.local_seo import LocalSEOError
 from app.services.local_seo.service import (
     add_citation,
@@ -45,12 +45,11 @@ def test_add_and_list_local_businesses() -> None:
     """Local businesses can be added and listed for a user."""
     with _memory_session() as db:
         user = _create_user(db)
-
-        biz1 = add_local_business(
+        add_local_business(
             db, user.id, "Acme Plumbing", category="Plumber",
             address="123 Main St", phone="555-1234",
         )
-        biz2 = add_local_business(
+        add_local_business(
             db, user.id, "Joe's Coffee", category="Coffee Shop",
             address="456 Oak Ave", phone="555-5678",
         )
