@@ -14,6 +14,7 @@ from app.api.v1.ecommerce import router as ecommerce_router
 from app.api.v1.exports import router as exports_router
 from app.api.v1.google import router as google_router
 from app.api.v1.local_seo import router as local_seo_router
+from app.api.v1.monitoring import router as monitoring_router
 from app.api.v1.properties import router as properties_router
 from app.core.config import get_settings
 
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
     application.include_router(google_router)
     application.include_router(local_seo_router)
     application.include_router(ecommerce_router)
+    application.include_router(monitoring_router)
     application.include_router(drift_router)
     application.include_router(blog_router)
     application.include_router(exports_router)

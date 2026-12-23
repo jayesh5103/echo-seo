@@ -56,9 +56,8 @@ def test_add_and_list_products() -> None:
     with _memory_session() as db:
         user = _create_user(db)
         prop = _create_property(db, user.id)
-
-        p1 = add_product(db, user.id, prop.id, "https://example.com/product-a", sku="SKU-A")
-        p2 = add_product(db, user.id, prop.id, "https://example.com/product-b", sku="SKU-B")
+        add_product(db, user.id, prop.id, "https://example.com/product-a", sku="SKU-A")
+        add_product(db, user.id, prop.id, "https://example.com/product-b", sku="SKU-B")
 
         products = list_products(db, user.id)
         assert len(products) == 2

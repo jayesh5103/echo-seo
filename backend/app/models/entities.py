@@ -64,6 +64,12 @@ class User(Base):
     local_businesses: Mapped[list[LocalBusiness]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    alerts: Mapped[list[Alert]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    schedules: Mapped[list[Schedule]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class GoogleConnection(Base):
@@ -135,6 +141,9 @@ class Property(Base):
         back_populates="property", cascade="all, delete-orphan", uselist=False
     )
     products: Mapped[list[Product]] = relationship(
+        back_populates="property", cascade="all, delete-orphan"
+    )
+    schedules: Mapped[list[Schedule]] = relationship(
         back_populates="property", cascade="all, delete-orphan"
     )
 
@@ -749,3 +758,64 @@ class ProductChange(Base):
     )
 
     product: Mapped[Product] = relationship(back_populates="changes")
+
+
+class Alert(Base):
+    """In-app alert for users (critical issues, new findings, drift, etc.)."""
+
+    __tablename__ = "alerts"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    alert_type: Mapped[str] = mapped_column(
+        String(50), nullable=False
+    )  # critical_issue, new_finding, drift, traffic_drop
+    severity: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="info"
+    )  # critical, high, medium, low, info
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    is_read: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    user: Mapped[User] = relationship(back_populates="alerts")
+
+
+class Schedule(Base):
+    """Scheduled audit for a property (weekly/monthly)."""
+
+    __tablename__ = "schedules"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    frequency: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="weekly"
+    )  # weekly, monthly
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    last_run: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    next_run: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    user: Mapped[User] = relationship(back_populates="schedules")
+    property: Mapped[Property] = relationship(back_populates="schedules")

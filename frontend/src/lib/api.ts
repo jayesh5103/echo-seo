@@ -495,3 +495,48 @@ export interface CreateProductRequest {
   url: string;
   sku?: string | null;
 }
+
+export interface AlertDto {
+  id: string;
+  user_id: string;
+  alert_type: string;
+  severity: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+  read_at: string | null;
+}
+
+export interface ScheduleDto {
+  id: string;
+  user_id: string;
+  property_id: string;
+  property_name: string | null;
+  frequency: string;
+  enabled: boolean;
+  last_run: string | null;
+  next_run: string | null;
+  created_at: string;
+}
+
+export interface UnreadCountDto {
+  unread_count: number;
+}
+
+export interface DueScheduleDto {
+  id: string;
+  user_id: string;
+  property_id: string;
+  frequency: string;
+}
+
+export interface CreateScheduleRequest {
+  property_id: string;
+  frequency: string;
+}
+
+export interface UpdateScheduleRequest {
+  frequency?: string;
+  enabled?: boolean;
+}

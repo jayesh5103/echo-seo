@@ -18,7 +18,7 @@ celery_app = Celery(
     "echo_seo",
     broker=BROKER_URL,
     backend=RESULT_BACKEND,
-    include=["app.workers.competitor_crawler"],
+    include=["app.workers.competitor_crawler", "app.workers.monitoring_worker"],
 )
 
 celery_app.conf.update(
@@ -38,6 +38,11 @@ celery_app.conf.beat_schedule = {
     "crawl-competitors-weekly": {
         "task": "app.workers.competitor_crawler.crawl_all_competitors",
         "schedule": 604800.0,  # every 7 days
+        "options": {"queue": "default"},
+    },
+    "run-due-schedules-hourly": {
+        "task": "app.workers.monitoring_worker.run_due_schedules",
+        "schedule": 3600.0,  # every hour
         "options": {"queue": "default"},
     },
 }

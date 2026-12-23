@@ -1,6 +1,7 @@
 """ORM model exports for EchoSEO."""
 
 from app.models.entities import (
+    Alert,
     AuditFinding,
     AuditRun,
     Competitor,
@@ -22,10 +23,12 @@ from app.models.entities import (
     Product,
     ProductChange,
     Property,
+    Schedule,
     User,
 )
 
 __all__ = [
+    "Alert",
     "AuditFinding",
     "AuditRun",
     "Competitor",
@@ -47,5 +50,6 @@ __all__ = [
     "Product",
     "ProductChange",
     "Property",
+    "Schedule",
     "User",
 ]
