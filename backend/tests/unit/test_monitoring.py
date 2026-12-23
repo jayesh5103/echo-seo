@@ -151,8 +151,8 @@ def test_add_and_list_schedules() -> None:
         prop1 = _create_property(db, user.id, "https://store1.com")
         prop2 = _create_property(db, user.id, "https://store2.com")
 
-        s1 = add_schedule(db, user.id, prop1.id, "weekly")
-        s2 = add_schedule(db, user.id, prop2.id, "monthly")
+        add_schedule(db, user.id, prop1.id, "weekly")
+        add_schedule(db, user.id, prop2.id, "monthly")
 
         schedules = list_schedules(db, user.id)
         assert len(schedules) == 2

@@ -73,6 +73,9 @@ class User(Base):
     integrations: Mapped[list[Integration]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    client_portals: Mapped[list[ClientPortal]] = relationship(
+        back_populates="agency_user", cascade="all, delete-orphan"
+    )
 
 
 class GoogleConnection(Base):
@@ -852,4 +855,78 @@ class Integration(Base):
         UniqueConstraint("user_id", "integration_type", name="uq_integrations_user_type"),
     )
 
+    __table_args__ = (
+        UniqueConstraint("user_id", "integration_type", name="uq_integrations_user_type"),
+    )
+
     user: Mapped[User] = relationship(back_populates="integrations")
+
+
+class ClientPortal(Base):
+    """White-label client portal for agencies to share branded dashboards."""
+
+    __tablename__ = "client_portals"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    agency_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    subdomain: Mapped[str] = mapped_column(String(100), nullable=False, unique=True, index=True)
+    brand_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    brand_color: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    logo_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    properties_visible: Mapped[list[uuid.UUID]] = mapped_column(
+        JSON, nullable=False, default=list
+    )
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    agency_user: Mapped[User] = relationship(
+        foreign_keys=[agency_user_id], back_populates="client_portals"
+    )
+    properties: Mapped[list["ClientPortalProperty"]] = relationship(
+        "ClientPortalProperty",
+        back_populates="portal",
+        cascade="all, delete-orphan",
+    )
+
+
+class ClientPortalProperty(Base):
+    """Link between a client portal and a property (which properties are visible)."""
+
+    __tablename__ = "client_portal_properties"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    portal_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("client_portals.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    portal: Mapped[ClientPortal] = relationship(back_populates="properties")
+    property: Mapped[Property] = relationship()
+
+
+ClientPortal.properties = relationship(
+    "ClientPortalProperty",
+    back_populates="portal",
+    cascade="all, delete-orphan",
+)

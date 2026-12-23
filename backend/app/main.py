@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.audits import router as audits_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.blog import router as blog_router
+from app.api.v1.client_portals import router as client_portals_router
 from app.api.v1.competitors import router as competitors_router
 from app.api.v1.content_gaps import router as content_gaps_router
 from app.api.v1.dashboard_reports import router as dashboard_reports_router
@@ -46,6 +47,7 @@ def create_app() -> FastAPI:
     application.include_router(audits_router)
     application.include_router(competitors_router)
     application.include_router(content_gaps_router)
+    application.include_router(client_portals_router)
     application.include_router(dashboard_reports_router)
     application.include_router(google_router)
     application.include_router(local_seo_router)
