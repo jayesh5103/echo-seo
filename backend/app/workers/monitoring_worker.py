@@ -6,11 +6,10 @@ Tasks are executed by Celery workers scheduled via Celery beat.
 from __future__ import annotations
 
 from typing import Any
-from uuid import UUID, uuid4
 
 from app.core.celery_app import celery_app
 from app.core.database import get_session_factory
-from app.models.entities import AuditRun, Property, Schedule
+from app.models.entities import AuditRun, Property
 from app.services.monitoring.service import create_alert, mark_schedule_ran
 from app.workers.audit_runner import enqueue_audit_job
 

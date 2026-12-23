@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.core.database import Base, build_engine
-from app.models import Alert, Property, Schedule, User
+from app.models import Property, Schedule, User
 from app.services.monitoring import MonitoringError
 from app.services.monitoring.service import (
     add_schedule,
@@ -22,8 +22,8 @@ from app.services.monitoring.service import (
     get_unread_count,
     list_alerts,
     list_schedules,
-    mark_all_alerts_read,
     mark_alert_read,
+    mark_all_alerts_read,
     update_schedule,
 )
 
@@ -65,11 +65,11 @@ def test_create_and_list_alerts() -> None:
     with _memory_session() as db:
         user = _create_user(db)
 
-        a1 = create_alert(
+        create_alert(
             db, user.id, "critical_issue", "critical",
             "Site Down", "Homepage returns 500",
         )
-        a2 = create_alert(
+        create_alert(
             db, user.id, "new_finding", "high",
             "Missing H1", "Product page missing H1 heading",
         )

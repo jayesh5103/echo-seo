@@ -70,6 +70,9 @@ class User(Base):
     schedules: Mapped[list[Schedule]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    integrations: Mapped[list[Integration]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class GoogleConnection(Base):
@@ -819,3 +822,34 @@ class Schedule(Base):
 
     user: Mapped[User] = relationship(back_populates="schedules")
     property: Mapped[Property] = relationship(back_populates="schedules")
+
+
+class Integration(Base):
+    """Third-party integration for a user (WordPress, Shopify, etc.)."""
+
+    __tablename__ = "integrations"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    integration_type: Mapped[str] = mapped_column(
+        String(64), nullable=False
+    )  # wordpress, shopify, etc.
+    config_encrypted: Mapped[str] = mapped_column(Text, nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "integration_type", name="uq_integrations_user_type"),
+    )
+
+    user: Mapped[User] = relationship(back_populates="integrations")
