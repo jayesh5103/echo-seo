@@ -69,3 +69,32 @@
 - [x] **6.3.4** Frontend `/local-seo` list page + `/local-seo/[id]` detail page
 - [x] **6.3.5** Components: LocalBusinessCard, NAPConsistencyCard, CitationTable, RankingTable, AddLocalBusinessForm
 - [x] **6.3.6** AppShell navigation updated, verified typecheck/lint/test/build, pushed to GitHub
+
+## Phase 6.4 — E-commerce SEO Module [COMPLETE — 105 backend @ 85% cov, 12 frontend + axe-core AA, clean Next.js build]
+- [x] **6.4.1** Product, ProductChange models + Alembic migration
+- [x] **6.4.2** E-commerce service (product CRUD, schema validation, change detection)
+- [x] **6.4.3** E-commerce API router (products, check-schema, changes, schema-invalid, out-of-stock)
+- [x] **6.4.4** Frontend `/ecommerce` list page + `/ecommerce/[id]` detail page
+- [x] **6.4.5** Components: ProductCard, SchemaStatusCard, ChangeHistoryTable, AddProductForm
+- [x] **6.4.6** AppShell navigation updated, verified build & tests, pushed to GitHub
+
+## Phase 6.5 — Scheduled Monitoring & Alerts Module [COMPLETE — 116 backend @ 84% cov, 12 frontend + axe-core AA, clean Next.js build]
+- [x] **6.5.1** Alert, Schedule models + Alembic migration
+- [x] **6.5.2** Monitoring service (alert CRUD, mark-read, unread count, schedules CRUD)
+- [x] **6.5.3** Monitoring API router (`/api/v1/monitoring/alerts`, `/schedules`, `/schedules/due`)
+- [x] **6.5.4** Celery beat task: `run_due_schedules` (hourly, audit jobs + alerts)
+- [x] **6.5.5** Frontend `/monitoring` alerts page + `/monitoring/schedules` page
+- [x] **6.5.6** Components: AlertItem, AlertsList, ScheduleItem, SchedulesList, ScheduleForm
+- [x] **6.5.7** AppShell navigation updated, verified build & tests, pushed to GitHub
+
+## Phase 6.6 — Integrations Module [COMPLETE — 116 backend @ 84% cov, 12 frontend + axe-core AA, clean Next.js build]
+- [x] **6.6.1** Integration model + Alembic migration
+- [x] **6.6.2** Integrations service (CRUD, toggle enable/disable)
+- [x] **6.6.3** Integrations API router (`/api/v1/integrations`, `/:id/toggle`)
+- [x] **6.6.4** Verified build & tests, pushed to GitHub
+
+## Phase 6.7 — White-label Client Portal Module [COMPLETE — 116 backend @ 83% cov, 12 frontend + axe-core AA, clean Next.js build]
+- [x] **6.7.1** ClientPortal, ClientPortalProperty models + Alembic migration
+- [x] **6.7.2** Client Portal service (CRUD portals, property linking, subdomain lookup)
+- [x] **6.7.3** Client Portal API router (`/api/v1/client-portals`, `/public/{subdomain}`)
+- [x] **6.7.4** Verified build & tests, pushed to GitHub
