@@ -5,7 +5,9 @@ import { useParams } from "next/navigation";
 import { Check, Copy, Download, Wrench } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { GlassPanel } from "@/components/ui/GlassPanel";
 import { PillButton } from "@/components/ui/PillButton";
+import { GlassButton } from "@/components/ui/GlassButton";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import { StatusBadge, BadgeTone } from "@/components/ui/StatusBadge";
@@ -119,10 +121,22 @@ export default function AuditExplorerPage() {
       title="Audit Explorer"
       subtitle={audit ? `${audit.target_url} · ${audit.pages_crawled} pages` : "Loading audit..."}
       primaryAction={
-        <PillButton onClick={() => setShowFixKit((s) => !s)}>
-          <Wrench className="h-4 w-4" aria-hidden="true" />
-          <span>{showFixKit ? "View Findings" : `Open Fix Kit (${fixKit.length})`}</span>
-        </PillButton>
+        <div className="flex items-center gap-2">
+          <PillButton onClick={() => setShowFixKit((s) => !s)}>
+            <Wrench className="h-4 w-4" aria-hidden="true" />
+            <span>{showFixKit ? "View Findings" : `Open Fix Kit (${fixKit.length})`}</span>
+          </PillButton>
+          <GlassButton
+            variant="primary"
+            onClick={() => {
+              window.location.href = `/api/v1/reports/executive/${id}?format=pdf`;
+            }}
+            className="px-4"
+          >
+            <Download className="w-4 h-4" />
+            <span className="hidden sm:inline">Download PDF</span>
+          </GlassButton>
+        </div>
       }
     >
       {loading ? (

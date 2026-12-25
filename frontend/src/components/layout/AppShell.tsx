@@ -10,11 +10,13 @@ import {
   GitCompare,
   LayoutDashboard,
   Settings,
+  User,
 } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/workspace", label: "Workspace", Icon: Activity },
+  { href: "/reports", label: "Reports", Icon: FileText },
   { href: "/competitors", label: "Competitors", Icon: GitCompare },
   { href: "/content-gaps", label: "Content Gaps", Icon: FileText },
   { href: "/local-seo", label: "Local SEO", Icon: Activity },
@@ -23,7 +25,7 @@ const NAV_ITEMS = [
   { href: "/telemetry", label: "GSC & GA4", Icon: BarChart3 },
   { href: "/blog", label: "Blog Studio", Icon: Activity },
   { href: "/drift", label: "Drift", Icon: GitCompare },
-  { href: "/settings/integrations", label: "Integrations", Icon: Settings },
+  { href: "/settings", label: "Settings", Icon: Settings },
 ];
 
 interface AppShellProps {

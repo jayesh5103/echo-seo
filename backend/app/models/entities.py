@@ -73,6 +73,9 @@ class User(Base):
     integrations: Mapped[list[Integration]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    audits: Mapped[list[AuditRun]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
     client_portals: Mapped[list[ClientPortal]] = relationship(
         back_populates="agency_user", cascade="all, delete-orphan"
     )
@@ -160,10 +163,16 @@ class AuditRun(Base):
     __tablename__ = "audit_runs"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=_new_uuid)
-    property_id: Mapped[uuid.UUID] = mapped_column(
+    property_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("properties.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
+        index=True,
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
         index=True,
     )
     target_url: Mapped[str] = mapped_column(String(512), nullable=False)
@@ -186,7 +195,8 @@ class AuditRun(Base):
         DateTime(timezone=True), nullable=False, default=_utcnow
     )
 
-    property: Mapped[Property] = relationship(back_populates="audit_runs")
+    property: Mapped[Property | None] = relationship(back_populates="audit_runs")
+    user: Mapped[User | None] = relationship(back_populates="audits")
     crawled_pages: Mapped[list[CrawledPage]] = relationship(
         back_populates="audit_run", cascade="all, delete-orphan"
     )

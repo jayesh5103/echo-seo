@@ -12,8 +12,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.requests import Request
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_current_user_optional
 from app.core.database import get_db, get_session_factory
 from app.core.url_safety import URLSafetyError, validate_url_syntax
 from app.models.entities import AuditFinding, AuditRun, CrawledPage, FixKitItem, Property, User
@@ -27,6 +28,7 @@ from app.schemas.audit import (
     FixKitItemResponse,
 )
 from app.workers.audit_runner import enqueue_audit_job
+from datetime import datetime, timedelta, timezone
 
 router = APIRouter(prefix="/api/v1/audits", tags=["audits"])
 
@@ -275,3 +277,128 @@ async def stream_audit_progress(
             await asyncio.sleep(0.25)
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
+# ---------------------------------------------------------------------------
+# Free audit endpoint (no auth required, rate-limited by IP)
+# ---------------------------------------------------------------------------
+
+_FREE_AUDIT_LIMIT = 3
+_FREE_TRIAL_DAYS = 90
+
+# In-memory store for rate limiting (production would use Redis)
+_free_audit_tracker: dict[str, dict] = {}
+
+
+def _get_client_ip(request: Request) -> str:
+    """Extract client IP from request headers."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _is_rate_limited(client_ip: str) -> tuple[bool, dict]:
+    """Check if IP has exceeded free audit limit."""
+    now = datetime.now(timezone.utc)
+    record = _free_audit_tracker.get(client_ip)
+
+    if record is None:
+        return False, {"count": 0, "first_audit": now, "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS)}
+
+    # Check if trial period has expired
+    if now > record["expires_at"]:
+        # Reset the trial
+        _free_audit_tracker[client_ip] = {
+            "count": 0,
+            "first_audit": now,
+            "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS),
+        }
+        return False, {"count": 0, "first_audit": now, "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS)}
+
+    if record["count"] >= _FREE_AUDIT_LIMIT:
+        return True, record
+
+    return False, record
+
+
+def _record_free_audit(client_ip: str) -> None:
+    """Record a free audit usage."""
+    now = datetime.now(timezone.utc)
+    record = _free_audit_tracker.get(client_ip)
+
+    if record is None:
+        _free_audit_tracker[client_ip] = {
+            "count": 1,
+            "first_audit": now,
+            "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS),
+        }
+    else:
+        record["count"] += 1
+
+
+@router.post("/free", response_model=dict)
+async def launch_free_audit(
+    request: Request,
+    payload: dict,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User | None, Depends(get_current_user_optional)],
+):
+    """Launch a free audit (rate-limited by IP, 3 audits per 3 months)."""
+    target_url = payload.get("target_url", "").strip()
+    if not target_url:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="target_url is required",
+        )
+
+    try:
+        validate_url_syntax(target_url)
+    except URLSafetyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
+    # Rate limit check
+    client_ip = _get_client_ip(request)
+    is_limited, record = _is_rate_limited(client_ip)
+    if is_limited:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Free trial limit reached ({_FREE_AUDIT_LIMIT} audits per 3 months). "
+                   f"First audit: {record['first_audit'].strftime('%Y-%m-%d')}, "
+                   f"Expires: {record['expires_at'].strftime('%Y-%m-%d')}.",
+        )
+
+    # Create audit run (user may be None for free trial)
+    audit = AuditRun(
+        property_id=None,
+        target_url=target_url,
+        audit_scope="full",
+        status="queued",
+        progress_pct=0,
+        current_stage="queued",
+        user_id=current_user.id if current_user else None,
+    )
+    db.add(audit)
+    db.commit()
+    db.refresh(audit)
+
+    # Record the audit usage
+    _record_free_audit(client_ip)
+
+    # Enqueue the audit job
+    enqueue_audit_job(
+        audit.id,
+        max_pages=20,
+        max_depth=3,
+        render_mode="auto",
+        capture_screenshots=False,
+    )
+
+    return {
+        "audit_id": str(audit.id),
+        "is_free": current_user is None,
+        "remaining_audits": max(0, _FREE_AUDIT_LIMIT - record["count"] - 1),
+    }

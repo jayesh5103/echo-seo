@@ -80,6 +80,83 @@ def executive_report(
     )
 
 
+@router.get("/reports", response_model=list[dict[str, Any]])
+def list_reports(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> list[dict[str, Any]]:
+    """List all audit reports for the current user."""
+    stmt = (
+        select(AuditRun)
+        .where(AuditRun.property_id.is_not(None))
+        .join(Property, AuditRun.property_id == Property.id)
+        .where(Property.user_id == current_user.id)
+        .order_by(AuditRun.created_at.desc())
+    )
+    rows = db.scalars(stmt).all()
+    return [
+        {
+            "id": str(r.id),
+            "audit_id": str(r.id),
+            "report_type": "executive",
+            "status": r.status,
+            "file_url": f"/api/v1/reports/executive/{r.id}?format=pdf",
+            "file_size": None,
+            "generated_at": r.created_at.isoformat() if r.created_at else None,
+            "download_count": 0,
+            "target_url": r.target_url,
+            "property_name": r.property.name if r.property else None,
+        }
+        for r in rows
+    ]
+
+
+@router.post("/reports", response_model=dict[str, Any])
+def generate_report(
+    payload: dict[str, Any],
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict[str, Any]:
+    """Generate a report for an audit."""
+    audit_id = payload.get("audit_id")
+    report_type = payload.get("report_type", "executive")
+
+    if not audit_id:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="audit_id is required",
+        )
+
+    try:
+        audit_id = UUID(audit_id)
+    except (ValueError, KeyError):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Invalid audit_id",
+        ) from None
+
+    # Verify ownership
+    audit = db.get(AuditRun, audit_id)
+    if audit is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Audit not found",
+        )
+    prop = db.get(Property, audit.property_id)
+    if prop is None or prop.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied",
+        )
+
+    return {
+        "audit_id": str(audit.id),
+        "report_type": report_type,
+        "status": "completed",
+        "file_url": f"/api/v1/reports/executive/{audit.id}?format=pdf",
+    }
+
+
 @router.get("/audits/{audit_id}/findings/plain", response_model=list[dict[str, Any]])
 def findings_plain_english(
     audit_id: UUID,

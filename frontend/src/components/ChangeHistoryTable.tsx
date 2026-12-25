@@ -1,66 +1,38 @@
 "use client";
 
+import React from "react";
+
 interface ChangeHistoryTableProps {
-  changes: {
-    id: string;
-    field: string;
-    old_value: string | null;
-    new_value: string | null;
-    detected_at: string;
-  }[];
+  changes: any[];
 }
 
 export function ChangeHistoryTable({ changes }: ChangeHistoryTableProps) {
   return (
-    <div className="rounded-[var(--radius-card)] border p-5 backdrop-blur-lg border-[var(--border-subtle)] bg-[var(--surface-glass-2)] text-[var(--text-primary)]">
-      <h2 className="text-lg font-semibold text-white mb-4">Change History</h2>
-      {changes.length === 0 ? (
-        <p className="py-6 text-sm text-[var(--text-secondary)] text-center">
-          No changes detected yet. Run a schema check to start monitoring.
-        </p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[var(--border-subtle)]">
-                <th className="pb-2 text-xs font-semibold text-[var(--text-muted)]">
-                  Field
-                </th>
-                <th className="pb-2 text-xs font-semibold text-[var(--text-muted)]">
-                  Old Value
-                </th>
-                <th className="pb-2 text-xs font-semibold text-[var(--text-muted)]">
-                  New Value
-                </th>
-                <th className="pb-2 text-xs font-semibold text-[var(--text-muted)]">
-                  Detected
-                </th>
+    <div className="bg-[var(--surface-glass-2)] rounded-[var(--radius-card)] border border-[var(--border-subtle)] p-5">
+      <h2 className="text-lg font-semibold text-white mb-4">Fix Kit Changes</h2>
+      <table className="w-full text-left border-collapse">
+        <thead>
+          <tr className="border-b border-[var(--border-subtle)]">
+            <th className="pb-2 text-xs font-semibold text-[var(--text-muted)] text-left">File</th>
+            <th className="pb-2 text-xs font-semibold text-[var(--text-muted)] text-center">Target</th>
+            <th className="pb-2 text-xs font-semibold text-[var(--text-muted)] text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {changes.map((item) => (
+              <tr key={item.id} className="border-b border-[var(--border-subtle)]">
+                <td className="py-3 text-sm text-white">{item.filename}</td>
+                <td className="py-3 text-sm text-[var(--text-secondary)] font-mono">{item.target_location}</td>
+                <td className="py-3 text-sm text-center">
+                  <span className="text-xs font-medium text-[var(--accent-lavender)]">
+                    {item.ready_to_paste ? "Ready" : "To Confirm"}
+                  </span>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {changes.map((c) => (
-                <tr
-                  key={c.id}
-                  className="border-b border-[var(--border-subtle)] hover:bg-white/5 transition-colors"
-                >
-                  <td className="py-3 text-sm text-white">
-                    {c.field.replace("_", " ")}
-                  </td>
-                  <td className="py-3 text-sm text-white/70 truncate max-w-xs">
-                    {c.old_value ?? "—"}
-                  </td>
-                  <td className="py-3 text-sm text-white truncate max-w-xs">
-                    {c.new_value ?? "—"}
-                  </td>
-                  <td className="py-3 text-sm text-[var(--text-muted)] font-mono">
-                    {new Date(c.detected_at).toLocaleDateString()}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -540,3 +540,67 @@ export interface UpdateScheduleRequest {
   frequency?: string;
   enabled?: boolean;
 }
+
+// Free Trial
+export interface FreeAuditDto {
+  id: string;
+  target_url: string;
+  status: string;
+  health_score: number | null;
+  seo_score: number | null;
+  aeo_score: number | null;
+  geo_score: number | null;
+  wcag_score: number | null;
+  pages_crawled: number;
+  status_text: string | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface FreeAuditRequest {
+  target_url: string;
+}
+
+export interface FreeTrialStatusDto {
+  audits_used: number;
+  audits_limit: number;
+  trial_expires_at: string | null;
+  can_audit: boolean;
+}
+
+// Reports
+export interface ReportDto {
+  id: string;
+  audit_id: string;
+  report_type: string;
+  status: string;
+  file_url: string | null;
+  file_size: number | null;
+  generated_at: string;
+  download_count: number;
+}
+
+export interface CreateReportRequest {
+  audit_id: string;
+  report_type: string;
+}
+
+// Theme Settings
+export interface ThemeSettingsDto {
+  id: string;
+  user_id: string;
+  theme_mode: string;
+  accent_color: string;
+  glass_opacity: string;
+  reduced_motion: boolean;
+  font_size: string;
+  updated_at: string;
+}
+
+export interface UpdateThemeSettingsRequest {
+  theme_mode?: string;
+  accent_color?: string;
+  glass_opacity?: string;
+  reduced_motion?: boolean;
+  font_size?: string;
+}
