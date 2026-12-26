@@ -7,8 +7,8 @@ import HomePage from "@/app/page";
 describe("HomePage", () => {
   it("renders primary headline and primary CTA", () => {
     render(<HomePage />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Search & AI/i);
-    expect(screen.getByRole("link", { name: /Launch Audit/i })).toHaveAttribute("href", "/workspace");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Unified SEO Intelligence Platform/i);
+    expect(screen.getByRole("button", { name: /^Start Audit$/i })).toBeInTheDocument();
   });
 
   it("has zero axe-core WCAG accessibility violations", async () => {

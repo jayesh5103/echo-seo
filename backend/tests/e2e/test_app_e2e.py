@@ -33,9 +33,11 @@ def test_frontend_home_page_loads_hero() -> None:
         page = browser.new_page()
         page.goto(FRONTEND_URL)
         # Hero heading present (h1 per ARIA snapshot)
-        expect(page.get_by_role("heading", name="Search & AI SuperIntelligence")).to_be_visible()
+        expect(
+            page.get_by_role("heading", name="Unified SEO Intelligence Platform")
+        ).to_be_visible()
         # Primary CTA present
-        expect(page.get_by_role("link", name="Launch Audit")).to_be_visible()
+        expect(page.get_by_role("button", name="Start Audit")).to_be_visible()
         browser.close()
 
 

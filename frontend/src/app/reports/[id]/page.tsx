@@ -1,18 +1,21 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { useParams } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { GlassCard } from "@/components/ui";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ChangeHistoryTable } from "@/components/ChangeHistoryTable";
-import { apiRequest } from "@/lib/api";
+import { AuditRunDto, apiRequest } from "@/lib/api";
+
+type ReportDetailDto = AuditRunDto & { audit_id?: string };
 
 export default function ReportPage() {
-  const auditId = window.location.pathname.split("/").pop() ?? "";
-  const [report, setReport] = useState<any>(null);
+  const params = useParams<{ id: string }>();
+  const auditId = params?.id ?? "";
+  const [report, setReport] = useState<ReportDetailDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -22,7 +25,7 @@ export default function ReportPage() {
       if (!auditId) return;
       setLoading(true);
       try {
-        const reportRes = await apiRequest<any>(`/api/v1/audits/${auditId}`);
+        const reportRes = await apiRequest<ReportDetailDto>(`/api/v1/audits/${auditId}`);
         if (!active) return;
         setReport(reportRes);
       } catch (err) {
@@ -70,7 +73,7 @@ export default function ReportPage() {
   return (
     <AppShell
       title="Report"
-      subtitle={`${report.audit_id} · Executive Report`}
+      subtitle={`${report.audit_id ?? report.id} · Executive Report`}
       primaryAction={
         <div className="flex items-center gap-3">
           <GlassButton

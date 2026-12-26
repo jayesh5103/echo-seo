@@ -902,7 +902,7 @@ class ClientPortal(Base):
     agency_user: Mapped[User] = relationship(
         foreign_keys=[agency_user_id], back_populates="client_portals"
     )
-    properties: Mapped[list["ClientPortalProperty"]] = relationship(
+    properties: Mapped[list[ClientPortalProperty]] = relationship(
         "ClientPortalProperty",
         back_populates="portal",
         cascade="all, delete-orphan",

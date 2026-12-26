@@ -6,7 +6,8 @@ import asyncio
 import json
 import uuid
 from collections.abc import AsyncGenerator
-from typing import Annotated
+from datetime import UTC, datetime, timedelta
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
@@ -28,7 +29,6 @@ from app.schemas.audit import (
     FixKitItemResponse,
 )
 from app.workers.audit_runner import enqueue_audit_job
-from datetime import datetime, timedelta, timezone
 
 router = APIRouter(prefix="/api/v1/audits", tags=["audits"])
 
@@ -287,7 +287,7 @@ _FREE_AUDIT_LIMIT = 3
 _FREE_TRIAL_DAYS = 90
 
 # In-memory store for rate limiting (production would use Redis)
-_free_audit_tracker: dict[str, dict] = {}
+_free_audit_tracker: dict[str, dict[str, Any]] = {}
 
 
 def _get_client_ip(request: Request) -> str:
@@ -298,23 +298,25 @@ def _get_client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _is_rate_limited(client_ip: str) -> tuple[bool, dict]:
+def _is_rate_limited(client_ip: str) -> tuple[bool, dict[str, Any]]:
     """Check if IP has exceeded free audit limit."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     record = _free_audit_tracker.get(client_ip)
 
     if record is None:
-        return False, {"count": 0, "first_audit": now, "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS)}
+        expires_at = now + timedelta(days=_FREE_TRIAL_DAYS)
+        return False, {"count": 0, "first_audit": now, "expires_at": expires_at}
 
     # Check if trial period has expired
     if now > record["expires_at"]:
         # Reset the trial
+        expires_at = now + timedelta(days=_FREE_TRIAL_DAYS)
         _free_audit_tracker[client_ip] = {
             "count": 0,
             "first_audit": now,
-            "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS),
+            "expires_at": expires_at,
         }
-        return False, {"count": 0, "first_audit": now, "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS)}
+        return False, {"count": 0, "first_audit": now, "expires_at": expires_at}
 
     if record["count"] >= _FREE_AUDIT_LIMIT:
         return True, record
@@ -324,7 +326,7 @@ def _is_rate_limited(client_ip: str) -> tuple[bool, dict]:
 
 def _record_free_audit(client_ip: str) -> None:
     """Record a free audit usage."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     record = _free_audit_tracker.get(client_ip)
 
     if record is None:
@@ -340,12 +342,12 @@ def _record_free_audit(client_ip: str) -> None:
 @router.post("/free", response_model=dict)
 async def launch_free_audit(
     request: Request,
-    payload: dict,
+    payload: dict[str, Any],
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User | None, Depends(get_current_user_optional)],
-):
+) -> dict[str, Any]:
     """Launch a free audit (rate-limited by IP, 3 audits per 3 months)."""
-    target_url = payload.get("target_url", "").strip()
+    target_url = str(payload.get("target_url", "")).strip()
     if not target_url:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
