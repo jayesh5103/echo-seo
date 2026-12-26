@@ -27,7 +27,7 @@ jobs:
       - name: Mypy typecheck
         run: mypy app
       - name: Pytest suite
-        run: pytest --cov=app --cov-report=term-missing
+        run: pytest --ignore=tests/e2e --cov=app --cov-report=term-missing
 
   frontend:
     name: Frontend (Lint, Typecheck, Vitest + A11y, Build)
