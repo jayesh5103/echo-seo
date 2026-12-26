@@ -7,7 +7,7 @@ import json
 import uuid
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
@@ -287,7 +287,7 @@ _FREE_AUDIT_LIMIT = 3
 _FREE_TRIAL_DAYS = 90
 
 # In-memory store for rate limiting (production would use Redis)
-_free_audit_tracker: dict[str, dict] = {}
+_free_audit_tracker: dict[str, dict[str, Any]] = {}
 
 
 def _get_client_ip(request: Request) -> str:
@@ -298,7 +298,7 @@ def _get_client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _is_rate_limited(client_ip: str) -> tuple[bool, dict]:
+def _is_rate_limited(client_ip: str) -> tuple[bool, dict[str, Any]]:
     """Check if IP has exceeded free audit limit."""
     now = datetime.now(UTC)
     record = _free_audit_tracker.get(client_ip)
@@ -342,12 +342,12 @@ def _record_free_audit(client_ip: str) -> None:
 @router.post("/free", response_model=dict)
 async def launch_free_audit(
     request: Request,
-    payload: dict,
+    payload: dict[str, Any],
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User | None, Depends(get_current_user_optional)],
-):
+) -> dict[str, Any]:
     """Launch a free audit (rate-limited by IP, 3 audits per 3 months)."""
-    target_url = payload.get("target_url", "").strip()
+    target_url = str(payload.get("target_url", "")).strip()
     if not target_url:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
