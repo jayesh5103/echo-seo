@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { GlassCard } from "@/components/ui";
 import { GlassButton } from "@/components/ui";
 import { GlassInput } from "@/components/ui/GlassInput";
@@ -12,7 +11,6 @@ export default function NewAuditPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [auditId, setAuditId] = useState<string | null>(null);
-  const [isFreeAudit, setIsFreeAudit] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -30,9 +28,8 @@ export default function NewAuditPage() {
         { method: "POST", body: JSON.stringify({ target_url: url }) }
       );
       setAuditId(res.audit_id);
-      setIsFreeAudit(res.is_free ?? false);
       window.location.href = `/audits/${res.audit_id}`;
-    } catch (err: any) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to launch audit");
       setLoading(false);
     }

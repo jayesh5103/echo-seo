@@ -6,6 +6,7 @@ import asyncio
 import json
 import uuid
 from collections.abc import AsyncGenerator
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -28,7 +29,6 @@ from app.schemas.audit import (
     FixKitItemResponse,
 )
 from app.workers.audit_runner import enqueue_audit_job
-from datetime import datetime, timedelta, timezone
 
 router = APIRouter(prefix="/api/v1/audits", tags=["audits"])
 
@@ -300,21 +300,23 @@ def _get_client_ip(request: Request) -> str:
 
 def _is_rate_limited(client_ip: str) -> tuple[bool, dict]:
     """Check if IP has exceeded free audit limit."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     record = _free_audit_tracker.get(client_ip)
 
     if record is None:
-        return False, {"count": 0, "first_audit": now, "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS)}
+        expires_at = now + timedelta(days=_FREE_TRIAL_DAYS)
+        return False, {"count": 0, "first_audit": now, "expires_at": expires_at}
 
     # Check if trial period has expired
     if now > record["expires_at"]:
         # Reset the trial
+        expires_at = now + timedelta(days=_FREE_TRIAL_DAYS)
         _free_audit_tracker[client_ip] = {
             "count": 0,
             "first_audit": now,
-            "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS),
+            "expires_at": expires_at,
         }
-        return False, {"count": 0, "first_audit": now, "expires_at": now + timedelta(days=_FREE_TRIAL_DAYS)}
+        return False, {"count": 0, "first_audit": now, "expires_at": expires_at}
 
     if record["count"] >= _FREE_AUDIT_LIMIT:
         return True, record
@@ -324,7 +326,7 @@ def _is_rate_limited(client_ip: str) -> tuple[bool, dict]:
 
 def _record_free_audit(client_ip: str) -> None:
     """Record a free audit usage."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     record = _free_audit_tracker.get(client_ip)
 
     if record is None:
